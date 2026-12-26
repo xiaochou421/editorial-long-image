@@ -1,4 +1,4 @@
-# Mode B: 1:3 Archive Specimen Card (`archive`) Design Spec
+# Mode B: Style Atlas Card (`archive` / 风格图鉴卡) Design Spec
 
 > Distilled from `archive-card-template/` — ideal for visual style dossiers, game mechanics teardowns, product aesthetics, and collectible AI prompt recipe decks.
 

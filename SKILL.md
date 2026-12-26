@@ -1,7 +1,7 @@
 ---
 name: editorial-long-image
 description: >-
-  Generate publication-grade Chinese editorial long images (1488px Swiss Editorial Brief or 1080×3240 1:3 Archive Specimen Card) using HTML+CSS and zero-dependency headless Chrome rendering. Use when the user asks to turn an article, video, podcast, X/Twitter post, design style, game mechanic, or prompt recipe into a high-craft vertical reading infographic, magazine-style knowledge card (知识精读长图 / 瑞士平面长图), or collectible archive card (1:3 设定集档案卡 / 拆解卡 / 提示词配方卡).
+  Generate publication-grade Chinese editorial long images (1488px Swiss Editorial Brief or 1080×3240 Style Atlas Card) using HTML+CSS and zero-dependency headless Chrome rendering. Use when the user asks to turn an article, video, podcast, X/Twitter post, design style, game mechanic, or prompt recipe into a high-craft vertical reading infographic, magazine-style knowledge card (知识精读长图 / 瑞士平面长图), or collectible Style Atlas card (风格图鉴卡 / 1:3 图鉴卡 / 拆解卡 / 提示词配方卡).
 ---
 
 # Editorial Long Image (`editorial-long-image`)
@@ -13,7 +13,7 @@ Turn raw knowledge—articles, talks, podcasts, X threads, design systems, game 
 | Mode | Format | Best For | Key Signature |
 | :--- | :--- | :--- | :--- |
 | **Mode A: `editorial`** (瑞士杂志精读长图) | `1488px` wide, adaptive height (`~1:2.5–1:2.75`) | Articles, keynotes, podcasts, X posts, engineering reports | Auto cover-driven WCAG palette (no fixed presets), 8-section Swiss grid, bilingual headers, Lead Deck, timeline breakdown, 2-swatch colophon |
-| **Mode B: `archive`** (1:3 设定集档案卡) | Fixed `1080×3240 px` (`540×1620` at 2×) | Visual styles, game mechanics, aesthetic dossiers, prompt collections | Seamless hero/footer dissolve, 6 curated themes, 4 swatch shapes, 3-up diagram cards, copyable prompt box, visual browser workbench |
+| **Mode B: `archive`** (风格图鉴卡 · `Style Atlas`) | Fixed `1080×3240 px` (`540×1620` at 2×) | Visual styles, game mechanics, aesthetic dossiers, prompt collections | Seamless hero/footer dissolve, 6 curated themes, 4 swatch shapes, 3-up diagram cards, copyable prompt box, visual browser workbench |
 
 Default to **Mode A** for narrative/analytical knowledge content and **Mode B** for specimen/aesthetic/recipe cards. Ask only if the user's intent is genuinely ambiguous.
 
@@ -38,7 +38,7 @@ Read [./references/editorial-spec.md](./references/editorial-spec.md) before dra
 
 ---
 
-## Mode B Runbook — 1:3 Archive Specimen Card (`archive`)
+## Mode B Runbook — Style Atlas Card (`archive` / 风格图鉴卡)
 
 Read [./references/archive-spec.md](./references/archive-spec.md) before drafting content or image prompts.
 
