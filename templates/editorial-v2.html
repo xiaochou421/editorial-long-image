@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{TITLE}}｜深度精读 {{SERIES_NO}}</title>
+  <style>
+    /* ============================================================
+       Color Tokens — Replace with exact output from scripts/analyze_palette.py
+       WCAG requirements:
+         - #FFFFFF on --bg >= 11:1 (target bg luminance 0.025–0.055)
+         - --accent on --bg >= 6.4:1
+         - --accent-ink on --accent >= 7:1
+       ============================================================ */
+    :root {
+      --bg: #21393B;
+      --bg-frame: #17282A;
+      --accent: #E7C86E;
+      --accent-ink: #0C1718;
+      --ink-primary: #FFFFFF;
+      --ink-secondary: rgba(255, 255, 255, 0.72);
+      --ink-muted: rgba(255, 255, 255, 0.48);
+      --ink-en-label: rgba(255, 255, 255, 0.34);
+      --rule: rgba(255, 255, 255, 0.16);
+      --rule-soft: rgba(255, 255, 255, 0.12);
+      --timeline-line: rgba(255, 255, 255, 0.16);
+      --outline-strong: rgba(255, 255, 255, 0.62);
+      --outline-pill: rgba(255, 255, 255, 0.70);
+      --font-sans: "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+      --font-mono: "SF Mono", "Helvetica Neue", "Menlo", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #121518;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px 64px;
+    }
+
+    body.export-mode { background: var(--bg); }
+    body.export-mode .stage { min-height: auto; padding: 0; display: block; }
+    body.export-mode .canvas { border-radius: 0; box-shadow: none; }
+
+    /* Canvas: 744px CSS × 2x DPR = exact 1488px PNG width, adaptive height (~1:2.5–1:2.75) */
+    .canvas {
+      position: relative;
+      width: 744px;
+      height: auto;
+      background: var(--bg);
+      padding: 42px 6% 42px;
+      text-align: left;
+      border-radius: 6px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+    }
+
+    /* Subtle 3% matte paper grain overlay (pure SVG turbulence, zero gradients) */
+    .canvas::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0.03;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+
+    .canvas > * { position: relative; z-index: 1; }
+
+    .section { border-top: 1px solid var(--rule); padding-top: 26px; margin-top: 34px; }
+    .section--thesis { padding-top: 30px; margin-top: 38px; padding-bottom: 10px; }
+    .section--breakdown { padding-top: 28px; margin-top: 38px; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 0 0 18px;
+      gap: 12px;
+    }
+
+    .section-label-zh {
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+    }
+
+    .section-label-en {
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      color: var(--ink-en-label);
+    }
+
+    /* 01｜Top Navigation */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .series-code {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .series-code .num { color: var(--accent); }
+
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 14px;
+      border: 1px solid var(--outline-pill);
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+
+    /* 02｜Original Cover (16:9 gallery frame + micro caption) */
+    .cover-figure { margin: 0; }
+
+    .cover-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-frame);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+
+    .cover-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 9px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.38);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 03｜Title Block (strictly <= 2 lines) */
+    .hero-head { margin-top: 24px; }
+
+    .title {
+      margin: 0;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .byline {
+      margin: 12px 0 0;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: 0.02em;
+      color: var(--ink-secondary);
+    }
+
+    .byline .sep { margin: 0 9px; color: var(--ink-muted); }
+
+    /* 04｜Key Metrics (3 equal columns with vertical hairline dividers) */
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+    .metric-item { display: flex; flex-direction: column; align-items: flex-start; padding-right: 18px; }
+    .metric-item + .metric-item { border-left: 1px solid var(--rule-soft); padding-left: 18px; }
+    .metric-item:last-child { padding-right: 0; }
+
+    .metric-tick { width: 16px; height: 2px; background: var(--accent); margin-bottom: 10px; }
+
+    .metric-value {
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      margin: 0 0 10px;
+    }
+
+    .metric-value--word { font-size: 32px; letter-spacing: -0.01em; line-height: 1.15; }
+    .metric-value .unit { font-size: 20px; font-weight: 600; margin-left: 2px; letter-spacing: 0; color: var(--accent); }
+    .metric-lead { margin: 0 0 3px; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--ink-primary); }
+    .metric-desc { margin: 0; font-size: 11.5px; font-weight: 400; line-height: 1.5; color: rgba(255, 255, 255, 0.68); }
+
+    /* 05｜Core Thesis (Magazine Lead Deck, 60–90 Chinese characters) */
+    .thesis-deck { margin: 4px 0 2px; padding: 4px 0 4px 20px; border-left: 2.5px solid var(--accent); }
+    .thesis-text { margin: 0; font-size: 18.5px; font-weight: 500; line-height: 1.68; letter-spacing: 0.008em; color: var(--ink-primary); }
+
+    /* 06｜Key Breakdown (toggle .points-list--index or .points-list--time) */
+    .points-list {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .points-list--index .point-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .points-list--time .point-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .point-row:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 30px;
+      bottom: -26px;
+      width: 1px;
+      background: var(--timeline-line);
+      z-index: 0;
+    }
+
+    .points-list--index .point-row:not(:last-child)::after { left: 27.5px; }
+    .points-list--time .point-row:not(:last-child)::after { left: 35.5px; }
+
+    .badge {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--outline-strong);
+      background: var(--bg);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .points-list--index .badge { width: 56px; letter-spacing: 0.06em; }
+    .points-list--time .badge { width: 72px; letter-spacing: 0.04em; }
+
+    .point-row.is-featured .badge {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .point-title { margin: 0 0 5px; font-size: 16px; font-weight: 700; line-height: 1.34; letter-spacing: -0.005em; color: var(--ink-primary); }
+    .point-body { margin: 0; font-size: 13px; font-weight: 400; line-height: 1.62; color: rgba(255, 255, 255, 0.68); }
+    .point-body .kw { color: var(--ink-primary); font-weight: 500; }
+
+    .mono-inline { font-family: var(--font-mono); font-size: 11.8px; color: var(--ink-primary); letter-spacing: 0.01em; }
+
+    /* 07｜Action Checklist */
+    .checklist { display: flex; flex-direction: column; gap: 19px; margin: 0; padding: 0; list-style: none; }
+    .check-item { display: flex; align-items: flex-start; gap: 13px; }
+    .checkbox { width: 15px; height: 15px; flex-shrink: 0; border: 1.5px solid rgba(255, 255, 255, 0.85); border-radius: 2px; margin-top: 3px; }
+    .check-content { min-width: 0; }
+    .check-title { display: block; margin: 0 0 3px; font-size: 14px; font-weight: 700; line-height: 1.38; color: var(--ink-primary); }
+    .check-desc { margin: 0; font-size: 12.5px; font-weight: 400; line-height: 1.58; color: rgba(255, 255, 255, 0.72); }
+
+    /* 08｜Colophon Footer */
+    .footer-colophon {
+      border-top: 1px solid var(--rule);
+      margin-top: 30px;
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .footer-meta { font-size: 11px; font-weight: 400; line-height: 1.72; color: var(--ink-muted); letter-spacing: 0.015em; }
+    .footer-meta p { margin: 0; }
+    .footer-meta .label { color: var(--ink-secondary); }
+    .footer-meta .sep { margin: 0 7px; opacity: 0.6; }
+
+    .palette-colophon { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+    .swatch-pair { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch-chip { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+    .swatch-chip--bg { background: var(--bg); border: 1px solid rgba(255, 255, 255, 0.50); }
+    .swatch-chip--accent { background: var(--accent); }
+    .palette-codes { font-family: var(--font-mono); font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; color: rgba(255, 255, 255, 0.44); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <article class="canvas" aria-label="深度精读知识长图">
+
+      <!-- 01｜顶部导航 -->
+      <header class="topbar">
+        <div class="series-code"><span class="num">{{SERIES_NO}}</span> / 深度精读</div>
+        <div class="category-pill">{{CATEGORY}}</div>
+      </header>
+
+      <!-- 02｜原始封面（16:9 画框装裱 + 微图注栏） -->
+      <figure class="cover-figure">
+        <div class="cover-wrap">
+          <img src="{{COVER_PATH}}" alt="{{COVER_ALT}}" />
+        </div>
+        <figcaption class="cover-caption">
+          <span>{{FIG_CAPTION_LEFT}}</span>
+          <span>{{FIG_CAPTION_RIGHT}}</span>
+        </figcaption>
+      </figure>
+
+      <!-- 03｜标题区域（严格两行以内） -->
+      <section class="hero-head">
+        <h1 class="title">
+          {{TITLE_LINE_1}}<br />{{TITLE_LINE_2}}
+        </h1>
+        <p class="byline">
+          {{AUTHOR}}<span class="sep">·</span>{{SOURCE_DATE}}
+        </p>
+      </section>
+
+      <!-- 04｜核心数据（横向三等分） -->
+      <section class="section" aria-label="核心数据">
+        <header class="section-head">
+          <h2 class="section-label-zh">04 · 核心数据</h2>
+          <span class="section-label-en">KEY METRICS</span>
+        </header>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <span class="metric-tick" aria-hidden="true"></span>
+            <p class="metric-value">{{M1_VAL}}<span class="unit">{{M1_UNIT}}</span></p>
+            <p class="metric-lead">{{M1_LEAD}}</p>
+            <p class="metric-desc">{{M1_DESC}}</p>
+          </div>
+          <div class="metric-item">
+            <span class="metric-tick" aria-hidden="true"></span>
+            <p class="metric-value">{{M2_VAL}}<span class="unit">{{M2_UNIT}}</span></p>
+            <p class="metric-lead">{{M2_LEAD}}</p>
+            <p class="metric-desc">{{M2_DESC}}</p>
+          </div>
+          <div class="metric-item">
+            <span class="metric-tick" aria-hidden="true"></span>
+            <p class="metric-value">{{M3_VAL}}<span class="unit">{{M3_UNIT}}</span></p>
+            <p class="metric-lead">{{M3_LEAD}}</p>
+            <p class="metric-desc">{{M3_DESC}}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05｜核心观点（杂志导语 Lead Deck，60–90 字） -->
+      <section class="section section--thesis" aria-label="核心观点">
+        <header class="section-head">
+          <h2 class="section-label-zh">05 · 核心观点</h2>
+          <span class="section-label-en">CORE THESIS</span>
+        </header>
+        <blockquote class="thesis-deck">
+          <p class="thesis-text">{{THESIS_60_TO_90_CHARS}}</p>
+        </blockquote>
+      </section>
+
+      <!-- 06｜重点拆解（将 points-list--index 换成 points-list--time 可使用 MM:SS 时间戳） -->
+      <section class="section section--breakdown" aria-label="重点拆解">
+        <header class="section-head">
+          <h2 class="section-label-zh">06 · 重点拆解</h2>
+          <span class="section-label-en">KEY BREAKDOWN</span>
+        </header>
+        <ol class="points-list points-list--index">
+          <li class="point-row is-featured">
+            <span class="badge">01</span>
+            <div>
+              <h3 class="point-title">{{P1_TITLE}}</h3>
+              <p class="point-body">{{P1_BODY_BEFORE}}<span class="kw">{{P1_HIGHLIGHT}}</span>{{P1_BODY_AFTER}}</p>
+            </div>
+          </li>
+          <li class="point-row">
+            <span class="badge">02</span>
+            <div>
+              <h3 class="point-title">{{P2_TITLE}}</h3>
+              <p class="point-body">{{P2_BODY_BEFORE}}<span class="kw">{{P2_HIGHLIGHT}}</span>{{P2_BODY_AFTER}}</p>
+            </div>
+          </li>
+          <li class="point-row">
+            <span class="badge">03</span>
+            <div>
+              <h3 class="point-title">{{P3_TITLE}}</h3>
+              <p class="point-body">{{P3_BODY_BEFORE}}<span class="kw">{{P3_HIGHLIGHT}}</span>{{P3_BODY_AFTER}}</p>
+            </div>
+          </li>
+          <li class="point-row">
+            <span class="badge">04</span>
+            <div>
+              <h3 class="point-title">{{P4_TITLE}}</h3>
+              <p class="point-body">{{P4_BODY_BEFORE}}<span class="kw">{{P4_HIGHLIGHT}}</span>{{P4_BODY_AFTER}}</p>
+            </div>
+          </li>
+          <li class="point-row">
+            <span class="badge">05</span>
+            <div>
+              <h3 class="point-title">{{P5_TITLE}}</h3>
+              <p class="point-body">{{P5_BODY_BEFORE}}<span class="kw">{{P5_HIGHLIGHT}}</span>{{P5_BODY_AFTER}}</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- 07｜行动清单（3 条可执行建议或可复制提示词） -->
+      <section class="section" aria-label="行动清单">
+        <header class="section-head">
+          <h2 class="section-label-zh">07 · 行动清单</h2>
+          <span class="section-label-en">ACTION LIST</span>
+        </header>
+        <ul class="checklist">
+          <li class="check-item">
+            <span class="checkbox" aria-hidden="true"></span>
+            <div class="check-content">
+              <strong class="check-title">{{A1_TITLE}}</strong>
+              <p class="check-desc">{{A1_DESC}}</p>
+            </div>
+          </li>
+          <li class="check-item">
+            <span class="checkbox" aria-hidden="true"></span>
+            <div class="check-content">
+              <strong class="check-title">{{A2_TITLE}}</strong>
+              <p class="check-desc">{{A2_DESC}}</p>
+            </div>
+          </li>
+          <li class="check-item">
+            <span class="checkbox" aria-hidden="true"></span>
+            <div class="check-content">
+              <strong class="check-title">{{A3_TITLE}}</strong>
+              <p class="check-desc">{{A3_DESC}}</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 08｜底部刊物版权栏（Colophon + 专属配色色标） -->
+      <footer class="footer-colophon">
+        <div class="footer-meta">
+          <p><span class="label">原文标题：</span>{{ORIG_TITLE}}</p>
+          <p><span class="label">作者：</span>{{AUTHOR}}<span class="sep">·</span><span class="label">出处：</span>{{SOURCE_DETAIL}}</p>
+        </div>
+        <div class="palette-colophon" aria-label="本篇封面提取配色">
+          <div class="swatch-pair">
+            <span class="swatch-chip swatch-chip--bg"></span>
+            <span class="swatch-chip swatch-chip--accent"></span>
+          </div>
+          <span class="palette-codes">#21393B / #E7C86E</span>
+        </div>
+      </footer>
+
+    </article>
+  </main>
+
+  <script>
+    if (new URLSearchParams(window.location.search).get('export') === '1') {
+      document.body.classList.add('export-mode');
+    }
+  </script>
+</body>
+</html>

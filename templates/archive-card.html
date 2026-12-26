@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1:3 Archive Card Skeleton · 长图文设定集卡母版</title>
+  <style id="page-styles">
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E5E0D6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    body.export-mode {
+      background: transparent;
+    }
+
+    body.export-mode .stage {
+      min-height: auto;
+      padding: 0;
+      display: block;
+    }
+
+    @media print {
+      @page {
+        size: 540px 1620px;
+        margin: 0;
+      }
+      html, body {
+        background: transparent;
+      }
+      .stage {
+        padding: 0;
+        display: block;
+      }
+      .archive-card {
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+  <style id="card-styles">
+    /* ============================================================
+       DESIGN TOKENS · 六套 WCAG AA 认证主题（data-theme 切换）
+       cream（暖米白手册）   | obsidian（暗黑情绪档案）
+       parchment（复古印艺） | ice（清透水彩极简）
+       pop（波普高反差潮酷） | blueprint（瑞士网格蓝图）
+       顶栏模式：data-topbar="light"（浅字暗遮罩）| "dark"（深字浅遮罩）
+       ============================================================ */
+    .archive-card {
+      --font-display: "Noto Serif SC", "Songti SC", "STSong", "Times New Roman", serif;
+      --font-sans-display: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --font-body: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+
+      /* 默认 cream 主题 */
+      --bg-rgb: 248, 244, 236;
+      --bg: #F8F4EC;
+      --bg-sheen: radial-gradient(circle at 82% 52%, rgba(255, 253, 248, 0.55), rgba(248, 244, 236, 0) 62%);
+      --surface: #FFFDF8;
+      --ink: #221F1B;
+      --ink-muted: #564F45;
+      --ink-subtle: #696054;
+      --border: rgba(34, 31, 27, 0.13);
+      --border-strong: rgba(34, 31, 27, 0.25);
+      --swatch-border: rgba(34, 31, 27, 0.18);
+      --accent: #AA4321;
+      --badge-bg: #AA4321;
+      --accent-ink: #FFFDF8;
+      --accent-soft: rgba(170, 67, 33, 0.11);
+      --prompt-bg: #F1ECE1;
+      --prompt-border: rgba(34, 31, 27, 0.12);
+      --tag-bg: rgba(34, 31, 27, 0.05);
+      --topbar-ink: rgba(255, 253, 248, 0.96);
+      --topbar-scrim: linear-gradient(180deg, rgba(14, 16, 20, 0.62) 0%, rgba(14, 16, 20, 0) 100%);
+      --thumb-bg: #ECE6DA;
+
+      width: 540px;
+      height: 1620px;
+      background-color: var(--bg);
+      background-image: var(--bg-sheen);
+      color: var(--ink);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(24, 20, 14, 0.16), 0 2px 6px rgba(24, 20, 14, 0.06);
+      font-family: var(--font-body);
+    }
+
+    body.export-mode .archive-card {
+      border-radius: 0;
+      box-shadow: none;
+      outline: none !important;
+    }
+
+    /* 顶栏深浅自适应：浅色天空头图设为 data-topbar="dark" 告别脏灰顶条 */
+    .archive-card[data-topbar="dark"] {
+      --topbar-ink: var(--ink);
+      --topbar-scrim: linear-gradient(180deg, rgba(var(--bg-rgb), 0.8) 0%, rgba(var(--bg-rgb), 0) 100%);
+    }
+
+    .archive-card[data-topbar="light"] {
+      --topbar-ink: rgba(255, 255, 255, 0.96);
+      --topbar-scrim: linear-gradient(180deg, rgba(10, 12, 18, 0.66) 0%, rgba(10, 12, 18, 0) 100%);
+    }
+
+    /* 主题：obsidian（暗黑情绪典藏） */
+    .archive-card[data-theme="obsidian"] {
+      --bg-rgb: 17, 21, 29;
+      --bg: #11151D;
+      --bg-sheen: radial-gradient(circle at 18% 60%, rgba(228, 179, 110, 0.045), rgba(17, 21, 29, 0) 58%);
+      --surface: #181E29;
+      --ink: #F2EFE8;
+      --ink-muted: #B8C0CF;
+      --ink-subtle: #96A0B2;
+      --border: rgba(242, 239, 232, 0.13);
+      --border-strong: rgba(242, 239, 232, 0.24);
+      --swatch-border: rgba(242, 239, 232, 0.22);
+      --accent: #E4B36E;
+      --badge-bg: #E4B36E;
+      --accent-ink: #11151D;
+      --accent-soft: rgba(228, 179, 110, 0.16);
+      --prompt-bg: #181E29;
+      --prompt-border: rgba(242, 239, 232, 0.12);
+      --tag-bg: rgba(242, 239, 232, 0.06);
+      --thumb-bg: #1A212E;
+    }
+
+    /* 主题：parchment（复古印艺手账） */
+    .archive-card[data-theme="parchment"] {
+      --bg-rgb: 243, 235, 216;
+      --bg: #F3EBD8;
+      --bg-sheen: radial-gradient(circle at 50% 42%, rgba(255, 250, 238, 0.55), rgba(216, 200, 168, 0.22) 100%);
+      --surface: #FAF4E6;
+      --ink: #241E17;
+      --ink-muted: #5A4F41;
+      --ink-subtle: #685B49;
+      --border: rgba(36, 30, 23, 0.16);
+      --border-strong: rgba(36, 30, 23, 0.28);
+      --swatch-border: rgba(36, 30, 23, 0.2);
+      --accent: #A8322A;
+      --badge-bg: #A8322A;
+      --accent-ink: #FAF4E6;
+      --accent-soft: rgba(168, 50, 42, 0.12);
+      --prompt-bg: #EAE0CA;
+      --prompt-border: rgba(36, 30, 23, 0.15);
+      --tag-bg: rgba(36, 30, 23, 0.055);
+      --thumb-bg: #E5D9BE;
+    }
+
+    /* 主题：ice（清透水彩极简） */
+    .archive-card[data-theme="ice"] {
+      --bg-rgb: 240, 245, 249;
+      --bg: #F0F5F9;
+      --bg-sheen: radial-gradient(circle at 80% 46%, rgba(214, 149, 166, 0.09), rgba(240, 245, 249, 0) 56%);
+      --surface: #FAFCFE;
+      --ink: #1B2632;
+      --ink-muted: #4C5C6D;
+      --ink-subtle: #56687A;
+      --border: rgba(27, 38, 50, 0.12);
+      --border-strong: rgba(27, 38, 50, 0.22);
+      --swatch-border: rgba(27, 38, 50, 0.22);
+      --accent: #2B698E;
+      --badge-bg: #2B698E;
+      --accent-ink: #FAFCFE;
+      --accent-soft: rgba(43, 105, 142, 0.12);
+      --prompt-bg: rgba(230, 238, 245, 0.85);
+      --prompt-border: rgba(43, 105, 142, 0.2);
+      --tag-bg: rgba(255, 255, 255, 0.68);
+      --thumb-bg: #E3ECF3;
+    }
+
+    /* 主题：pop（波普高反差潮酷） */
+    .archive-card[data-theme="pop"] {
+      --bg-rgb: 21, 20, 24;
+      --bg: #151418;
+      --bg-sheen: none;
+      --surface: #201E25;
+      --ink: #FFFFFF;
+      --ink-muted: #D8D5E0;
+      --ink-subtle: #ABA6B8;
+      --border: rgba(255, 255, 255, 0.16);
+      --border-strong: rgba(255, 255, 255, 0.36);
+      --swatch-border: rgba(255, 255, 255, 0.92);
+      --accent: #FF4F66;
+      --badge-bg: #D91E39;
+      --accent-ink: #FFFFFF;
+      --accent-soft: rgba(255, 79, 102, 0.18);
+      --prompt-bg: #1E1C23;
+      --prompt-border: rgba(255, 255, 255, 0.24);
+      --tag-bg: rgba(255, 255, 255, 0.08);
+      --thumb-bg: #232029;
+    }
+
+    /* 主题：blueprint（瑞士网格技术蓝图） */
+    .archive-card[data-theme="blueprint"] {
+      --bg-rgb: 242, 244, 247;
+      --bg: #F2F4F7;
+      --bg-sheen: none;
+      --surface: #FFFFFF;
+      --ink: #161922;
+      --ink-muted: #424B5B;
+      --ink-subtle: #5A6476;
+      --border: rgba(22, 25, 34, 0.14);
+      --border-strong: rgba(22, 25, 34, 0.28);
+      --swatch-border: rgba(22, 25, 34, 0.2);
+      --accent: #1D4ED8;
+      --badge-bg: #1D4ED8;
+      --accent-ink: #FFFFFF;
+      --accent-soft: rgba(29, 78, 216, 0.1);
+      --prompt-bg: #FFFFFF;
+      --prompt-border: rgba(29, 78, 216, 0.24);
+      --tag-bg: #FFFFFF;
+      --thumb-bg: #E6EBF3;
+    }
+
+    /* ============================================================
+       主题专属微饰面
+       ============================================================ */
+    .archive-card[data-theme="parchment"]::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(36, 30, 23, 0.12);
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .archive-card[data-theme="parchment"] .archive-topbar {
+      padding: 20px 30px 0;
+    }
+    .archive-card[data-theme="parchment"] .divider {
+      height: 3px;
+      background: transparent;
+      border-top: 1px solid var(--border-strong);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .archive-card[data-theme="ice"] .hero-title {
+      font-weight: 600;
+      letter-spacing: 0.12em;
+    }
+    .archive-card[data-theme="ice"] .emblem-badge {
+      border-radius: 50%;
+    }
+
+    .archive-card[data-theme="pop"] .hero-title {
+      font-family: var(--font-sans-display);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .archive-card[data-theme="pop"] .divider {
+      height: 2px;
+      background: var(--border-strong);
+    }
+    .archive-card[data-theme="pop"] .swatch-chip {
+      border-radius: 2px;
+      border: 2px solid #FFFFFF;
+      box-shadow: none;
+    }
+    .archive-card[data-theme="pop"] .prompt-badge {
+      border-radius: 3px;
+      transform: skewX(-10deg);
+      letter-spacing: 0.08em;
+    }
+    .archive-card[data-theme="pop"] .emblem-badge {
+      border-radius: 4px;
+      border-color: rgba(255, 255, 255, 0.42);
+      background: var(--badge-bg);
+      color: #FFFFFF;
+    }
+    .archive-card[data-theme="pop"] .prompt-box,
+    .archive-card[data-theme="pop"] .trio-thumb,
+    .archive-card[data-theme="pop"] .tags-pill-group {
+      border-radius: 4px;
+    }
+
+    .archive-card[data-theme="blueprint"] .hero-title {
+      font-family: var(--font-sans-display);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .archive-card[data-theme="blueprint"] .emblem-badge,
+    .archive-card[data-theme="blueprint"] .trio-thumb,
+    .archive-card[data-theme="blueprint"] .prompt-box,
+    .archive-card[data-theme="blueprint"] .tags-pill-group,
+    .archive-card[data-theme="blueprint"] .swatch-chip {
+      border-radius: 4px;
+    }
+    .archive-card[data-theme="blueprint"] .prompt-badge {
+      border-radius: 3px;
+    }
+
+    /* ============================================================
+       [SLOT 01] 顶部档案眉栏（叠于头图上方）
+       ============================================================ */
+    .archive-topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      padding: 18px 28px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 4;
+      background: var(--topbar-scrim);
+      color: var(--topbar-ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .archive-topbar .series-index {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============================================================
+       [SLOT 02] Hero 满宽头图 + 显式融底渐变层 + 大标题区块
+       ============================================================ */
+    .hero-visual {
+      position: relative;
+      width: 100%;
+      height: 452px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: var(--thumb-bg);
+    }
+
+    .hero-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .hero-fade-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 56%;
+      background: linear-gradient(
+        180deg,
+        rgba(var(--bg-rgb), 0) 0%,
+        rgba(var(--bg-rgb), 0.16) 26%,
+        rgba(var(--bg-rgb), 0.64) 56%,
+        rgba(var(--bg-rgb), 0.94) 80%,
+        rgba(var(--bg-rgb), 1) 100%
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hero-title-block {
+      position: relative;
+      z-index: 3;
+      margin-top: -70px;
+      padding: 0 30px 14px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .hero-title.title-sans {
+      font-family: var(--font-sans-display);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-meta {
+      margin: 9px 0 0;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-meta .dot {
+      opacity: 0.5;
+      font-size: 10px;
+    }
+
+    /* ============================================================
+       弹性主体区（均匀分配 [SLOT 03] ~ [SLOT 07] 垂直留白，告别底部大空带）
+       ============================================================ */
+    .card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0 0 10px;
+      min-height: 0;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 30px;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       [SLOT 03] 核心风格/机制主标题 + 右侧专属线稿徽章
+       ============================================================ */
+    .headline-row {
+      padding: 14px 30px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .archetype-title {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .archetype-subtitle {
+      margin: 4px 0 0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .emblem-badge {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+
+    .emblem-badge svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    /* ============================================================
+       [SLOT 04] 4 色色卡矩阵（支持 rect | circle | bevel | square）
+       ============================================================ */
+    .palette-section {
+      padding: 2px 30px 14px;
+      flex-shrink: 0;
+    }
+
+    .micro-label {
+      margin: 0 0 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .swatch-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+    }
+
+    .swatch-chip {
+      width: 100%;
+      height: 40px;
+      border-radius: 7px;
+      border: 1px solid var(--swatch-border);
+      margin-bottom: 7px;
+      background-color: var(--c, #CCCCCC);
+    }
+
+    .archive-card[data-swatch="circle"] .swatch-item {
+      align-items: center;
+      text-align: center;
+    }
+    .archive-card[data-swatch="circle"] .swatch-chip {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+    }
+
+    .archive-card[data-swatch="bevel"] .swatch-chip {
+      height: 38px;
+      border-radius: 0;
+      border: none;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      box-shadow: inset 0 0 0 1px var(--swatch-border);
+    }
+
+    .archive-card[data-swatch="square"] .swatch-item {
+      align-items: center;
+      text-align: center;
+    }
+    .archive-card[data-swatch="square"] .swatch-chip {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      box-shadow: inset 0 0 0 3px var(--surface);
+    }
+
+    .swatch-zh {
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .swatch-en {
+      font-size: 10px;
+      line-height: 1.32;
+      color: var(--ink-subtle);
+      margin-top: 1px;
+    }
+
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.02em;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============================================================
+       双语分区标题条
+       ============================================================ */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 9px;
+      gap: 12px;
+    }
+
+    .section-header .zh {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .section-header .en {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      white-space: nowrap;
+    }
+
+    /* ============================================================
+       [SLOT 05] 拆解说明 + 3 连图解小卡（手机端可读字号 + 取消两端对齐空洞）
+       ============================================================ */
+    .breakdown-section {
+      padding: 14px 30px 14px;
+      flex-shrink: 0;
+    }
+
+    .breakdown-zh {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--ink);
+      font-weight: 450;
+      text-align: left;
+      text-wrap: pretty;
+      line-break: strict;
+    }
+
+    .breakdown-en {
+      margin: 6px 0 0;
+      font-size: 11px;
+      line-height: 1.48;
+      color: var(--ink-subtle);
+      text-align: left;
+    }
+
+    .trio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+      margin-top: 15px;
+    }
+
+    .trio-card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .trio-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--thumb-bg);
+      position: relative;
+    }
+
+    .trio-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .trio-caption {
+      margin-top: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .trio-caption-top {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .trio-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .trio-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .trio-sub {
+      font-size: 10px;
+      color: var(--ink-subtle);
+      padding-left: 18px;
+      line-height: 1.3;
+    }
+
+    /* ============================================================
+       [SLOT 06] 结构化提示词 / 配方框
+       ============================================================ */
+    .prompt-section {
+      padding: 14px 30px 10px;
+      flex-shrink: 0;
+    }
+
+    .prompt-box {
+      border-radius: 10px;
+      background: var(--prompt-bg);
+      border: 1px solid var(--prompt-border);
+      padding: 16px 17px 14px;
+    }
+
+    .prompt-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+
+    .prompt-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--accent-ink);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .prompt-code-mark {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-subtle);
+      line-height: 1;
+    }
+
+    .prompt-zh {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.62;
+      color: var(--ink);
+      text-align: left;
+      text-wrap: pretty;
+      line-break: strict;
+    }
+
+    .prompt-foot {
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+
+    .prompt-spec {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      line-height: 1.48;
+    }
+
+    .prompt-en {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.48;
+      color: var(--ink-muted);
+    }
+
+    /* ============================================================
+       [SLOT 07] 适合品类标签栏
+       ============================================================ */
+    .tags-section {
+      padding: 8px 30px 6px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 3;
+    }
+
+    .tags-label {
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      line-height: 1.25;
+    }
+
+    .tags-label .zh {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .tags-label .en {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin-top: 2px;
+    }
+
+    .tags-pill-group {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      gap: 6px;
+    }
+
+    .tag-item {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      text-align: center;
+      flex: 1;
+    }
+
+    .tag-sep {
+      width: 1px;
+      height: 12px;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       [SLOT 08] 底部满宽装饰收尾带（显式顶部融底渐变层）
+       ============================================================ */
+    .footer-strip {
+      position: relative;
+      width: 100%;
+      height: 152px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: var(--thumb-bg);
+    }
+
+    .footer-strip img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center bottom;
+      display: block;
+    }
+
+    .footer-fade-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 46%;
+      background: linear-gradient(
+        180deg,
+        rgba(var(--bg-rgb), 1) 0%,
+        rgba(var(--bg-rgb), 0.72) 40%,
+        rgba(var(--bg-rgb), 0) 100%
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* 紧凑排版应急开关：文字较多时加上 .compact 防裁切 */
+    .archive-card.compact .hero-visual {
+      height: 396px;
+    }
+    .archive-card.compact .footer-strip {
+      height: 128px;
+    }
+    .archive-card.compact .headline-row,
+    .archive-card.compact .breakdown-section,
+    .archive-card.compact .prompt-section {
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+    .archive-card.compact .prompt-box {
+      padding: 13px 15px 12px;
+    }
+    .archive-card.compact .trio-grid {
+      margin-top: 11px;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <!--
+      ================================================================
+      使用说明（30 秒快速换皮）：
+      1. 切换画布主题：data-theme="cream | obsidian | parchment | ice | pop | blueprint"
+      2. 切换色卡形状：data-swatch="rect | circle | bevel | square"
+      3. 切换顶栏字色：data-topbar="dark"（浅色天空头图） | "light"（深色头图）
+      4. 文字较多防裁切：给 .archive-card 加 .compact 类即可
+      5. 替换 5 张图片：修改下方 <img data-slot="..."> 的 src 路径
+      ================================================================
+    -->
+    <article class="archive-card" data-theme="cream" data-swatch="rect" data-topbar="dark">
+
+      <!-- [SLOT 01] 顶部档案眉栏：系列名 + 两位数补零页码 -->
+      <header class="archive-topbar">
+        <span class="series-name">VISUAL ARCHIVE · VOL.01</span>
+        <span class="series-index">01 / 10</span>
+      </header>
+
+      <!-- [SLOT 02] 满宽 Hero 主视觉（建议尺寸 1080×904，底部 30% 留出干净过渡区） -->
+      <div class="hero-visual">
+        <img
+          data-slot="hero"
+          alt="Hero 主视觉插图"
+          src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 904'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23D6DFD4'/%3E%3Cstop offset='0.58' stop-color='%23EEDCC3'/%3E%3Cstop offset='1' stop-color='%23F8F4EC'/%3E%3C/linearGradient%3E%3ClinearGradient id='sun' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23C95F38'/%3E%3Cstop offset='1' stop-color='%23E8A46B'/%3E%3C/linearGradient%3E%3ClinearGradient id='m1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237D968A'/%3E%3Cstop offset='1' stop-color='%23C9D1C5'/%3E%3C/linearGradient%3E%3ClinearGradient id='m2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234A665E'/%3E%3Cstop offset='1' stop-color='%2399ADA2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1080' height='904' fill='url(%23sky)'/%3E%3Ccircle cx='540' cy='300' r='164' fill='url(%23sun)' opacity='0.9'/%3E%3Cpath d='M0 510 Q210 370 420 480 T860 430 T1080 460 L1080 904 L0 904 Z' fill='url(%23m1)' opacity='0.78'/%3E%3Cpath d='M0 590 Q190 460 390 550 T790 490 T1080 550 L1080 904 L0 904 Z' fill='url(%23m2)' opacity='0.82'/%3E%3Cg transform='translate(540,400)'%3E%3Crect x='-116' y='-116' width='232' height='232' rx='28' fill='%23FFFDF8' stroke='%23221F1B' stroke-width='4' opacity='0.94'/%3E%3Crect x='-86' y='-86' width='172' height='112' rx='12' fill='%23EEDCC3' stroke='%23221F1B' stroke-width='3'/%3E%3Ccircle cx='-24' cy='-30' r='26' fill='%23AA4321'/%3E%3Cpolygon points='4,14 48,-46 84,14' fill='%234A665E'/%3E%3Crect x='-86' y='46' width='112' height='14' rx='7' fill='%23221F1B'/%3E%3Crect x='-86' y='74' width='74' height='10' rx='5' fill='%23696054'/%3E%3Crect x='46' y='46' width='40' height='40' rx='8' fill='%23E2A24F' stroke='%23221F1B' stroke-width='3'/%3E%3C/g%3E%3Cg fill='none' stroke='%23221F1B' stroke-width='2' opacity='0.18'%3E%3Ccircle cx='540' cy='300' r='232' stroke-dasharray='6 8'/%3E%3Cline x1='150' y1='300' x2='276' y2='300'/%3E%3Cline x1='804' y1='300' x2='930' y2='300'/%3E%3C/g%3E%3C/svg%3E"
+        />
+        <div class="hero-fade-overlay"></div>
+      </div>
+
+      <!-- 大标题区（居中压在渐变尾端上） -->
+      <div class="hero-title-block">
+        <h1 class="hero-title">替换为卡片标题</h1>
+        <p class="hero-meta">
+          <span>分类标签</span>
+          <span class="dot">·</span>
+          <span>来源或系列说明</span>
+          <span class="dot">·</span>
+          <span>2026</span>
+        </p>
+      </div>
+
+      <div class="card-body">
+        <div class="divider"></div>
+
+        <!-- [SLOT 03] 核心风格/机制主标题（5–8字） + 右侧专属线稿徽章 -->
+        <section class="headline-row">
+          <div class="headline-text">
+            <h2 class="archetype-title">核心特征一句概括</h2>
+            <p class="archetype-subtitle">ENGLISH ARCHETYPE SUBTITLE</p>
+          </div>
+          <div class="emblem-badge" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="20" height="20" rx="4" />
+              <circle cx="11" cy="11" r="2.5" />
+              <path d="M5 20l5.5-5.5L15 19l3-3 5 4.5" />
+            </svg>
+          </div>
+        </section>
+
+        <!-- [SLOT 04] 4 色色卡矩阵（替换 --c 与三行标签） -->
+        <section class="palette-section">
+          <p class="micro-label">COLOR PALETTE</p>
+          <div class="palette-grid">
+            <div class="swatch-item">
+              <div class="swatch-chip" style="--c: #AA4321;"></div>
+              <span class="swatch-zh">陶土橙</span>
+              <span class="swatch-en">Terracotta</span>
+              <span class="swatch-hex">#AA4321</span>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-chip" style="--c: #4A665E;"></div>
+              <span class="swatch-zh">松石绿</span>
+              <span class="swatch-en">Pine Sage</span>
+              <span class="swatch-hex">#4A665E</span>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-chip" style="--c: #E2A24F;"></div>
+              <span class="swatch-zh">琥珀黄</span>
+              <span class="swatch-en">Warm Ochre</span>
+              <span class="swatch-hex">#E2A24F</span>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-chip" style="--c: #221F1B;"></div>
+              <span class="swatch-zh">炭墨黑</span>
+              <span class="swatch-en">Charcoal Ink</span>
+              <span class="swatch-hex">#221F1B</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- [SLOT 05] 拆解说明（中文 50–80 字 + 英文 15–25 词） + 3 连图解小卡 -->
+        <section class="breakdown-section">
+          <div class="section-header">
+            <span class="zh">视觉拆解</span>
+            <span class="en">VISUAL BREAKDOWN</span>
+          </div>
+          <p class="breakdown-zh">
+            填写 2 至 3 行核心拆解说明（建议 50 至 80 字）。先讲清楚画面或机制为什么成立，再用一个具体细节收束记忆点，手机端无需放大即可顺畅读完。
+          </p>
+          <p class="breakdown-en">
+            Write a concise 1–2 line English summary explaining why this visual system works, anchored by one concrete detail.
+          </p>
+
+          <div class="trio-grid">
+            <div class="trio-card">
+              <div class="trio-thumb">
+                <img
+                  data-slot="step-1"
+                  alt="拆解小图 01"
+                  src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23EFE9DC'/%3E%3Crect x='42' y='44' width='236' height='152' rx='14' fill='%23FFFDF8' stroke='%23221F1B' stroke-width='3'/%3E%3Crect x='66' y='70' width='90' height='100' rx='8' fill='%23AA4321' opacity='0.88'/%3E%3Crect x='176' y='70' width='78' height='44' rx='8' fill='%234A665E' opacity='0.85'/%3E%3Crect x='176' y='126' width='78' height='44' rx='8' fill='%23E2A24F' opacity='0.88'/%3E%3C/svg%3E"
+                />
+              </div>
+              <div class="trio-caption">
+                <div class="trio-caption-top">
+                  <span class="trio-num">01</span>
+                  <span class="trio-title">第一核心特征</span>
+                </div>
+                <span class="trio-sub">Primary Rule</span>
+              </div>
+            </div>
+
+            <div class="trio-card">
+              <div class="trio-thumb">
+                <img
+                  data-slot="step-2"
+                  alt="拆解小图 02"
+                  src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23EFE9DC'/%3E%3Ccircle cx='128' cy='120' r='56' fill='%234A665E' opacity='0.88' stroke='%23221F1B' stroke-width='3'/%3E%3Ccircle cx='192' cy='120' r='56' fill='%23E2A24F' opacity='0.84' stroke='%23221F1B' stroke-width='3'/%3E%3Ccircle cx='160' cy='120' r='22' fill='%23FFFDF8' stroke='%23221F1B' stroke-width='3'/%3E%3C/svg%3E"
+                />
+              </div>
+              <div class="trio-caption">
+                <div class="trio-caption-top">
+                  <span class="trio-num">02</span>
+                  <span class="trio-title">第二核心特征</span>
+                </div>
+                <span class="trio-sub">Contrast Logic</span>
+              </div>
+            </div>
+
+            <div class="trio-card">
+              <div class="trio-thumb">
+                <img
+                  data-slot="step-3"
+                  alt="拆解小图 03"
+                  src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23EFE9DC'/%3E%3Cpolygon points='160,42 252,188 68,188' fill='%23AA4321' opacity='0.18'/%3E%3Crect x='76' y='138' width='168' height='14' rx='7' fill='%23221F1B' opacity='0.14'/%3E%3Crect x='76' y='138' width='122' height='14' rx='7' fill='%23AA4321'/%3E%3Ccircle cx='160' cy='88' r='30' fill='%23FFFDF8' stroke='%23221F1B' stroke-width='3'/%3E%3Cpath d='M148 88l8 8 16-18' fill='none' stroke='%234A665E' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+                />
+              </div>
+              <div class="trio-caption">
+                <div class="trio-caption-top">
+                  <span class="trio-num">03</span>
+                  <span class="trio-title">第三核心特征</span>
+                </div>
+                <span class="trio-sub">Visual Hook</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- [SLOT 06] AI 提示词配方框 -->
+        <section class="prompt-section">
+          <div class="section-header">
+            <span class="zh">风格提示词</span>
+            <span class="en">STYLE PROMPT</span>
+          </div>
+          <div class="prompt-box">
+            <div class="prompt-box-head">
+              <span class="prompt-badge">中文配方</span>
+              <span class="prompt-code-mark">&lt;/&gt;</span>
+            </div>
+            <p class="prompt-zh">
+              这里放置 75 至 115 字可直接复制使用的中文提示词：交代主体构图、材质或交互逻辑、限定上方 4 个主色、光影层次与比例要求，拿到即可直接生成成图或原型。
+            </p>
+            <div class="prompt-foot">
+              <p class="prompt-spec">RATIO 1:3 / WCAG AA / 4-COLOR SYSTEM / SEAMLESS FADE</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- [SLOT 07] 适合品类标签栏 -->
+        <section class="tags-section">
+          <div class="tags-label">
+            <span class="zh">适合品类</span>
+            <span class="en">BEST FOR</span>
+          </div>
+          <div class="tags-pill-group">
+            <span class="tag-item">方法论拆解</span>
+            <span class="tag-sep"></span>
+            <span class="tag-item">风格设定集</span>
+            <span class="tag-sep"></span>
+            <span class="tag-item">工具配方卡</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- [SLOT 08] 底部满宽装饰收尾带（建议尺寸 1080×304，顶部 35% 留出融底区） -->
+      <footer class="footer-strip">
+        <div class="footer-fade-overlay"></div>
+        <img
+          data-slot="footer"
+          alt="底部装饰带插图"
+          src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 304'%3E%3Crect width='1080' height='304' fill='%23F8F4EC'/%3E%3Cpath d='M0 190 Q180 120 360 175 T720 155 T1080 175 L1080 304 L0 304 Z' fill='%23D6DFD4'/%3E%3Cpath d='M0 228 Q220 170 460 220 T900 198 T1080 220 L1080 304 L0 304 Z' fill='%234A665E' opacity='0.28'/%3E%3Cg transform='translate(120,164)'%3E%3Crect width='64' height='64' rx='10' fill='%23AA4321' opacity='0.88' stroke='%23221F1B' stroke-width='2.5'/%3E%3C/g%3E%3Cg transform='translate(230,184)'%3E%3Ccircle cx='28' cy='28' r='26' fill='%23E2A24F' opacity='0.92' stroke='%23221F1B' stroke-width='2.5'/%3E%3C/g%3E%3Cg transform='translate(490,156)'%3E%3Crect width='100' height='74' rx='12' fill='%23FFFDF8' stroke='%23221F1B' stroke-width='2.5'/%3E%3Crect x='14' y='16' width='72' height='10' rx='5' fill='%234A665E'/%3E%3Crect x='14' y='36' width='48' height='8' rx='4' fill='%23696054'/%3E%3C/g%3E%3Cg transform='translate(790,178)'%3E%3Cpolygon points='30,0 60,54 0,54' fill='%234A665E' opacity='0.86' stroke='%23221F1B' stroke-width='2.5'/%3E%3C/g%3E%3Cg transform='translate(900,166)'%3E%3Crect width='56' height='56' rx='28' fill='%23AA4321' opacity='0.78' stroke='%23221F1B' stroke-width='2.5'/%3E%3C/g%3E%3C/svg%3E"
+        />
+      </footer>
+
+    </article>
+  </main>
+
+  <script>
+    if (new URLSearchParams(location.search).get('export') === '1') {
+      document.body.classList.add('export-mode');
+    }
+  </script>
+</body>
+</html>

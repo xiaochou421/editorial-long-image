@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1:3 Archive Card Showcase · 六大风格精修工作台</title>
+  <style id="workbench-styles">
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E5E0D6;
+      color: #221F1B;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .workbench-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 11px 20px;
+      background: rgba(250, 248, 243, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(34, 31, 27, 0.14);
+      font-size: 12px;
+    }
+
+    .wb-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .wb-title {
+      font-weight: 800;
+      font-size: 13px;
+      margin-right: 4px;
+    }
+
+    .wb-label {
+      font-family: "JetBrains Mono", "SF Mono", "Menlo", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #544D42;
+      margin-left: 4px;
+    }
+
+    .wb-btn, .wb-select {
+      appearance: none;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(34, 31, 27, 0.22);
+      background: #FFFDF8;
+      color: #221F1B;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .wb-btn:hover, .wb-select:hover {
+      border-color: #221F1B;
+    }
+
+    .wb-btn.active {
+      background: #221F1B;
+      color: #FFFDF8;
+      border-color: #221F1B;
+    }
+
+    .wb-btn.primary {
+      background: #AA4321;
+      color: #FFFDF8;
+      border-color: #AA4321;
+    }
+
+    .wb-btn.primary:hover {
+      background: #8F371A;
+      border-color: #8F371A;
+    }
+
+    .wb-color {
+      width: 30px;
+      height: 30px;
+      padding: 2px;
+      border-radius: 7px;
+      border: 1px solid rgba(34, 31, 27, 0.22);
+      background: #FFFDF8;
+      cursor: pointer;
+    }
+
+    .wb-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #221F1B;
+      color: #FFFDF8;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+    }
+
+    .wb-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .gallery {
+      max-width: 1780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, 540px);
+      justify-content: center;
+      gap: 48px 40px;
+      padding: 36px 24px 72px;
+    }
+
+    .card-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 540px;
+    }
+
+    .card-caption {
+      font-family: "JetBrains Mono", "SF Mono", "Menlo", monospace;
+      font-size: 11px;
+      color: #4A4339;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .card-caption button {
+      border: 1px solid rgba(34, 31, 27, 0.16);
+      background: #FFFDF8;
+      color: #221F1B;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-family: "PingFang SC", sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .overflow-banner {
+      display: none;
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+      font-size: 11.5px;
+      font-weight: 700;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-wrapper.has-overflow .overflow-banner {
+      display: flex;
+    }
+
+    .card-wrapper.selected .archive-card {
+      outline: 3px solid #AA4321;
+      outline-offset: 6px;
+    }
+
+    .card-wrapper.has-overflow .archive-card {
+      outline: 3px solid #DC2626;
+      outline-offset: 6px;
+    }
+
+    /* 编辑态提示 */
+    body.editing .archive-card [data-editable] {
+      outline: 1px dashed rgba(170, 67, 33, 0.52);
+      outline-offset: 2px;
+      border-radius: 3px;
+      cursor: text;
+    }
+
+    body.editing .archive-card [data-editable]:focus {
+      outline: 1.5px solid #AA4321;
+      background: rgba(170, 67, 33, 0.08);
+    }
+
+    body.editing .swatch-chip {
+      cursor: pointer;
+      position: relative;
+    }
+
+    body.editing .swatch-chip:hover {
+      outline: 2px solid #AA4321;
+      outline-offset: 2px;
+    }
+
+    body.editing .img-slot-clickable {
+      cursor: pointer;
+    }
+
+    body.editing .img-slot-clickable::after {
+      content: attr(data-slot-hint);
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      background: rgba(17, 21, 29, 0.86);
+      color: #FFFDF8;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 5px;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    body.editing .hero-visual.img-slot-clickable::after {
+      top: 52px;
+      right: 14px;
+    }
+
+    .pos-toggle-btn {
+      display: none;
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 9;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(17, 21, 29, 0.84);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    body.editing .pos-toggle-btn {
+      display: inline-block;
+    }
+
+    body.editing .hero-visual .pos-toggle-btn {
+      bottom: auto;
+      top: 52px;
+      left: 14px;
+    }
+
+    /* 导出单卡模式 */
+    body.export-mode {
+      background: transparent;
+    }
+
+    body.export-mode .workbench-bar,
+    body.export-mode .card-caption,
+    body.export-mode .overflow-banner,
+    body.export-mode .wb-toast,
+    body.export-mode .pos-toggle-btn {
+      display: none !important;
+    }
+
+    body.export-mode .gallery {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      gap: 0;
+      display: block;
+    }
+
+    body.export-mode .card-wrapper {
+      gap: 0;
+      display: block;
+      width: auto;
+    }
+
+    body.export-mode .card-wrapper.hidden-export {
+      display: none !important;
+    }
+
+    /* 窄屏适配：仅预览态等比缩放，导出态 ?export=... 保持 1:1 满画布 */
+    @media (max-width: 590px) {
+      body:not(.export-mode) .gallery {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow-x: auto;
+        padding: 20px 12px 48px;
+      }
+      body:not(.export-mode) .card-wrapper {
+        transform-origin: top center;
+        transform: scale(0.68);
+        margin-bottom: -500px;
+      }
+    }
+
+    @media print {
+      @page {
+        size: 540px 1620px;
+        margin: 0;
+      }
+      .workbench-bar, .card-caption, .overflow-banner, .wb-toast, .pos-toggle-btn {
+        display: none !important;
+      }
+      html, body {
+        background: transparent;
+      }
+      .gallery {
+        padding: 0;
+        gap: 0;
+        display: block;
+      }
+      .archive-card {
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        outline: none !important;
+      }
+    }
+  </style>
+
+  <!-- 与 card-skeleton.html 100% 同步的独立卡片样式表（下载单卡 HTML 直接复用此块） -->
+  <style id="card-styles">
+    .archive-card {
+      --font-display: "Noto Serif SC", "Songti SC", "STSong", "Times New Roman", serif;
+      --font-sans-display: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --font-body: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+
+      --bg-rgb: 248, 244, 236;
+      --bg: #F8F4EC;
+      --bg-sheen: radial-gradient(circle at 82% 52%, rgba(255, 253, 248, 0.55), rgba(248, 244, 236, 0) 62%);
+      --surface: #FFFDF8;
+      --ink: #221F1B;
+      --ink-muted: #564F45;
+      --ink-subtle: #696054;
+      --border: rgba(34, 31, 27, 0.13);
+      --border-strong: rgba(34, 31, 27, 0.25);
+      --swatch-border: rgba(34, 31, 27, 0.18);
+      --accent: #AA4321;
+      --badge-bg: #AA4321;
+      --accent-ink: #FFFDF8;
+      --accent-soft: rgba(170, 67, 33, 0.11);
+      --prompt-bg: #F1ECE1;
+      --prompt-border: rgba(34, 31, 27, 0.12);
+      --tag-bg: rgba(34, 31, 27, 0.05);
+      --topbar-ink: rgba(255, 253, 248, 0.96);
+      --topbar-scrim: linear-gradient(180deg, rgba(14, 16, 20, 0.62) 0%, rgba(14, 16, 20, 0) 100%);
+      --thumb-bg: #ECE6DA;
+
+      width: 540px;
+      height: 1620px;
+      background-color: var(--bg);
+      background-image: var(--bg-sheen);
+      color: var(--ink);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(24, 20, 14, 0.16), 0 2px 6px rgba(24, 20, 14, 0.06);
+      font-family: var(--font-body);
+    }
+
+    body.export-mode .archive-card {
+      border-radius: 0;
+      box-shadow: none;
+      outline: none !important;
+    }
+
+    .archive-card[data-topbar="dark"] {
+      --topbar-ink: var(--ink);
+      --topbar-scrim: linear-gradient(180deg, rgba(var(--bg-rgb), 0.8) 0%, rgba(var(--bg-rgb), 0) 100%);
+    }
+
+    .archive-card[data-topbar="light"] {
+      --topbar-ink: rgba(255, 255, 255, 0.96);
+      --topbar-scrim: linear-gradient(180deg, rgba(10, 12, 18, 0.66) 0%, rgba(10, 12, 18, 0) 100%);
+    }
+
+    .archive-card[data-theme="obsidian"] {
+      --bg-rgb: 17, 21, 29;
+      --bg: #11151D;
+      --bg-sheen: radial-gradient(circle at 18% 60%, rgba(228, 179, 110, 0.045), rgba(17, 21, 29, 0) 58%);
+      --surface: #181E29;
+      --ink: #F2EFE8;
+      --ink-muted: #B8C0CF;
+      --ink-subtle: #96A0B2;
+      --border: rgba(242, 239, 232, 0.13);
+      --border-strong: rgba(242, 239, 232, 0.24);
+      --swatch-border: rgba(242, 239, 232, 0.22);
+      --accent: #E4B36E;
+      --badge-bg: #E4B36E;
+      --accent-ink: #11151D;
+      --accent-soft: rgba(228, 179, 110, 0.16);
+      --prompt-bg: #181E29;
+      --prompt-border: rgba(242, 239, 232, 0.12);
+      --tag-bg: rgba(242, 239, 232, 0.06);
+      --thumb-bg: #1A212E;
+    }
+
+    .archive-card[data-theme="parchment"] {
+      --bg-rgb: 243, 235, 216;
+      --bg: #F3EBD8;
+      --bg-sheen: radial-gradient(circle at 50% 42%, rgba(255, 250, 238, 0.55), rgba(216, 200, 168, 0.22) 100%);
+      --surface: #FAF4E6;
+      --ink: #241E17;
+      --ink-muted: #5A4F41;
+      --ink-subtle: #685B49;
+      --border: rgba(36, 30, 23, 0.16);
+      --border-strong: rgba(36, 30, 23, 0.28);
+      --swatch-border: rgba(36, 30, 23, 0.2);
+      --accent: #A8322A;
+      --badge-bg: #A8322A;
+      --accent-ink: #FAF4E6;
+      --accent-soft: rgba(168, 50, 42, 0.12);
+      --prompt-bg: #EAE0CA;
+      --prompt-border: rgba(36, 30, 23, 0.15);
+      --tag-bg: rgba(36, 30, 23, 0.055);
+      --thumb-bg: #E5D9BE;
+    }
+
+    .archive-card[data-theme="ice"] {
+      --bg-rgb: 240, 245, 249;
+      --bg: #F0F5F9;
+      --bg-sheen: radial-gradient(circle at 80% 46%, rgba(214, 149, 166, 0.09), rgba(240, 245, 249, 0) 56%);
+      --surface: #FAFCFE;
+      --ink: #1B2632;
+      --ink-muted: #4C5C6D;
+      --ink-subtle: #56687A;
+      --border: rgba(27, 38, 50, 0.12);
+      --border-strong: rgba(27, 38, 50, 0.22);
+      --swatch-border: rgba(27, 38, 50, 0.22);
+      --accent: #2B698E;
+      --badge-bg: #2B698E;
+      --accent-ink: #FAFCFE;
+      --accent-soft: rgba(43, 105, 142, 0.12);
+      --prompt-bg: rgba(230, 238, 245, 0.85);
+      --prompt-border: rgba(43, 105, 142, 0.2);
+      --tag-bg: rgba(255, 255, 255, 0.68);
+      --thumb-bg: #E3ECF3;
+    }
+
+    .archive-card[data-theme="pop"] {
+      --bg-rgb: 21, 20, 24;
+      --bg: #151418;
+      --bg-sheen: none;
+      --surface: #201E25;
+      --ink: #FFFFFF;
+      --ink-muted: #D8D5E0;
+      --ink-subtle: #ABA6B8;
+      --border: rgba(255, 255, 255, 0.16);
+      --border-strong: rgba(255, 255, 255, 0.36);
+      --swatch-border: rgba(255, 255, 255, 0.92);
+      --accent: #FF4F66;
+      --badge-bg: #D91E39;
+      --accent-ink: #FFFFFF;
+      --accent-soft: rgba(255, 79, 102, 0.18);
+      --prompt-bg: #1E1C23;
+      --prompt-border: rgba(255, 255, 255, 0.24);
+      --tag-bg: rgba(255, 255, 255, 0.08);
+      --thumb-bg: #232029;
+    }
+
+    .archive-card[data-theme="blueprint"] {
+      --bg-rgb: 242, 244, 247;
+      --bg: #F2F4F7;
+      --bg-sheen: none;
+      --surface: #FFFFFF;
+      --ink: #161922;
+      --ink-muted: #424B5B;
+      --ink-subtle: #5A6476;
+      --border: rgba(22, 25, 34, 0.14);
+      --border-strong: rgba(22, 25, 34, 0.28);
+      --swatch-border: rgba(22, 25, 34, 0.2);
+      --accent: #1D4ED8;
+      --badge-bg: #1D4ED8;
+      --accent-ink: #FFFFFF;
+      --accent-soft: rgba(29, 78, 216, 0.1);
+      --prompt-bg: #FFFFFF;
+      --prompt-border: rgba(29, 78, 216, 0.24);
+      --tag-bg: #FFFFFF;
+      --thumb-bg: #E6EBF3;
+    }
+
+    .archive-card[data-theme="parchment"]::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(36, 30, 23, 0.12);
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .archive-card[data-theme="parchment"] .archive-topbar {
+      padding: 20px 30px 0;
+    }
+    .archive-card[data-theme="parchment"] .divider {
+      height: 3px;
+      background: transparent;
+      border-top: 1px solid var(--border-strong);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .archive-card[data-theme="ice"] .hero-title {
+      font-weight: 600;
+      letter-spacing: 0.12em;
+    }
+    .archive-card[data-theme="ice"] .emblem-badge {
+      border-radius: 50%;
+    }
+
+    .archive-card[data-theme="pop"] .hero-title {
+      font-family: var(--font-sans-display);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .archive-card[data-theme="pop"] .divider {
+      height: 2px;
+      background: var(--border-strong);
+    }
+    .archive-card[data-theme="pop"] .swatch-chip {
+      border-radius: 2px;
+      border: 2px solid #FFFFFF;
+      box-shadow: none;
+    }
+    .archive-card[data-theme="pop"] .prompt-badge {
+      border-radius: 3px;
+      transform: skewX(-10deg);
+      letter-spacing: 0.08em;
+    }
+    .archive-card[data-theme="pop"] .emblem-badge {
+      border-radius: 4px;
+      border-color: rgba(255, 255, 255, 0.42);
+      background: var(--badge-bg);
+      color: #FFFFFF;
+    }
+    .archive-card[data-theme="pop"] .prompt-box,
+    .archive-card[data-theme="pop"] .trio-thumb,
+    .archive-card[data-theme="pop"] .tags-pill-group {
+      border-radius: 4px;
+    }
+
+    .archive-card[data-theme="blueprint"] .hero-title {
+      font-family: var(--font-sans-display);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .archive-card[data-theme="blueprint"] .emblem-badge,
+    .archive-card[data-theme="blueprint"] .trio-thumb,
+    .archive-card[data-theme="blueprint"] .prompt-box,
+    .archive-card[data-theme="blueprint"] .tags-pill-group,
+    .archive-card[data-theme="blueprint"] .swatch-chip {
+      border-radius: 4px;
+    }
+    .archive-card[data-theme="blueprint"] .prompt-badge {
+      border-radius: 3px;
+    }
+
+    .archive-topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      padding: 18px 28px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 4;
+      background: var(--topbar-scrim);
+      color: var(--topbar-ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .archive-topbar .series-index {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-visual {
+      position: relative;
+      width: 100%;
+      height: 452px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: var(--thumb-bg);
+    }
+
+    .hero-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .hero-fade-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 56%;
+      background: linear-gradient(
+        180deg,
+        rgba(var(--bg-rgb), 0) 0%,
+        rgba(var(--bg-rgb), 0.16) 26%,
+        rgba(var(--bg-rgb), 0.64) 56%,
+        rgba(var(--bg-rgb), 0.94) 80%,
+        rgba(var(--bg-rgb), 1) 100%
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hero-title-block {
+      position: relative;
+      z-index: 3;
+      margin-top: -70px;
+      padding: 0 30px 14px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .hero-title.title-sans {
+      font-family: var(--font-sans-display);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-meta {
+      margin: 9px 0 0;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-meta .dot {
+      opacity: 0.5;
+      font-size: 10px;
+    }
+
+    .card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0 0 10px;
+      min-height: 0;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 30px;
+      flex-shrink: 0;
+    }
+
+    .headline-row {
+      padding: 14px 30px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .archetype-title {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .archetype-subtitle {
+      margin: 4px 0 0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .emblem-badge {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+
+    .emblem-badge svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    .palette-section {
+      padding: 2px 30px 14px;
+      flex-shrink: 0;
+    }
+
+    .micro-label {
+      margin: 0 0 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .swatch-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+    }
+
+    .swatch-chip {
+      width: 100%;
+      height: 40px;
+      border-radius: 7px;
+      border: 1px solid var(--swatch-border);
+      margin-bottom: 7px;
+      background-color: var(--c, #CCCCCC);
+    }
+
+    .archive-card[data-swatch="circle"] .swatch-item {
+      align-items: center;
+      text-align: center;
+    }
+    .archive-card[data-swatch="circle"] .swatch-chip {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+    }
+
+    .archive-card[data-swatch="bevel"] .swatch-chip {
+      height: 38px;
+      border-radius: 0;
+      border: none;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      box-shadow: inset 0 0 0 1px var(--swatch-border);
+    }
+
+    .archive-card[data-swatch="square"] .swatch-item {
+      align-items: center;
+      text-align: center;
+    }
+    .archive-card[data-swatch="square"] .swatch-chip {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      box-shadow: inset 0 0 0 3px var(--surface);
+    }
+
+    .swatch-zh {
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .swatch-en {
+      font-size: 10px;
+      line-height: 1.32;
+      color: var(--ink-subtle);
+      margin-top: 1px;
+    }
+
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.02em;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 9px;
+      gap: 12px;
+    }
+
+    .section-header .zh {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .section-header .en {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      white-space: nowrap;
+    }
+
+    .breakdown-section {
+      padding: 14px 30px 14px;
+      flex-shrink: 0;
+    }
+
+    .breakdown-zh {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--ink);
+      font-weight: 450;
+      text-align: left;
+      text-wrap: pretty;
+      line-break: strict;
+    }
+
+    .breakdown-en {
+      margin: 6px 0 0;
+      font-size: 11px;
+      line-height: 1.48;
+      color: var(--ink-subtle);
+      text-align: left;
+    }
+
+    .trio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+      margin-top: 15px;
+    }
+
+    .trio-card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .trio-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--thumb-bg);
+      position: relative;
+    }
+
+    .trio-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .trio-caption {
+      margin-top: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .trio-caption-top {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .trio-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .trio-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .trio-sub {
+      font-size: 10px;
+      color: var(--ink-subtle);
+      padding-left: 18px;
+      line-height: 1.3;
+    }
+
+    .prompt-section {
+      padding: 14px 30px 10px;
+      flex-shrink: 0;
+    }
+
+    .prompt-box {
+      border-radius: 10px;
+      background: var(--prompt-bg);
+      border: 1px solid var(--prompt-border);
+      padding: 16px 17px 14px;
+    }
+
+    .prompt-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+
+    .prompt-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--accent-ink);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .prompt-code-mark {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-subtle);
+      line-height: 1;
+    }
+
+    .prompt-zh {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.62;
+      color: var(--ink);
+      text-align: left;
+      text-wrap: pretty;
+      line-break: strict;
+    }
+
+    .prompt-foot {
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+
+    .prompt-spec {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      line-height: 1.48;
+    }
+
+    .prompt-en {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.48;
+      color: var(--ink-muted);
+    }
+
+    .tags-section {
+      padding: 8px 30px 6px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 3;
+    }
+
+    .tags-label {
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      line-height: 1.25;
+    }
+
+    .tags-label .zh {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .tags-label .en {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin-top: 2px;
+    }
+
+    .tags-pill-group {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      gap: 6px;
+    }
+
+    .tag-item {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      text-align: center;
+      flex: 1;
+    }
+
+    .tag-sep {
+      width: 1px;
+      height: 12px;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .footer-strip {
+      position: relative;
+      width: 100%;
+      height: 152px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: var(--thumb-bg);
+    }
+
+    .footer-strip img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center bottom;
+      display: block;
+    }
+
+    .footer-fade-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 46%;
+      background: linear-gradient(
+        180deg,
+        rgba(var(--bg-rgb), 1) 0%,
+        rgba(var(--bg-rgb), 0.72) 40%,
+        rgba(var(--bg-rgb), 0) 100%
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .archive-card.compact .hero-visual {
+      height: 396px;
+    }
+    .archive-card.compact .footer-strip {
+      height: 128px;
+    }
+    .archive-card.compact .headline-row,
+    .archive-card.compact .breakdown-section,
+    .archive-card.compact .prompt-section {
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+    .archive-card.compact .prompt-box {
+      padding: 13px 15px 12px;
+    }
+    .archive-card.compact .trio-grid {
+      margin-top: 11px;
+    }
+  </style>
+</head>
+<body>
+  <header class="workbench-bar">
+    <div class="wb-group">
+      <span class="wb-title">1:3 长图文档案卡 · 6 大风格工作台</span>
+      <button class="wb-btn active" type="button" data-pick="cream">A 暖米白</button>
+      <button class="wb-btn" type="button" data-pick="obsidian">B 暗黑</button>
+      <button class="wb-btn" type="button" data-pick="parchment">C 复古印艺</button>
+      <button class="wb-btn" type="button" data-pick="ice">D 清透极简</button>
+      <button class="wb-btn" type="button" data-pick="pop">E 波普潮酷</button>
+      <button class="wb-btn" type="button" data-pick="blueprint">F 瑞士蓝图</button>
+    </div>
+
+    <div class="wb-group">
+      <span class="wb-label">主题</span>
+      <select class="wb-select" id="themeSelect" aria-label="切换卡片主题">
+        <option value="cream">cream 暖米白</option>
+        <option value="obsidian">obsidian 暗黑</option>
+        <option value="parchment">parchment 复古印艺</option>
+        <option value="ice">ice 清透极简</option>
+        <option value="pop">pop 波普潮酷</option>
+        <option value="blueprint">blueprint 瑞士蓝图</option>
+      </select>
+
+      <span class="wb-label">色卡</span>
+      <select class="wb-select" id="swatchSelect" aria-label="切换色卡形状">
+        <option value="rect">rect 圆角矩形</option>
+        <option value="circle">circle 圆形墨盘</option>
+        <option value="bevel">bevel 斜切几何</option>
+        <option value="square">square 框式方章</option>
+      </select>
+
+      <span class="wb-label">顶栏</span>
+      <select class="wb-select" id="topbarSelect" aria-label="切换顶栏文字深浅">
+        <option value="dark">深字浅底</option>
+        <option value="light">白字暗底</option>
+      </select>
+
+      <span class="wb-label">主色</span>
+      <input class="wb-color" type="color" id="accentPicker" value="#AA4321" title="一键更换当前卡片强调色与徽章底色" />
+
+      <button class="wb-btn" id="compactToggle" type="button">紧凑</button>
+      <button class="wb-btn" id="editToggle" type="button">开启改字换图</button>
+      <button class="wb-btn" id="copyHtmlBtn" type="button">复制片段</button>
+      <button class="wb-btn primary" id="downloadHtmlBtn" type="button">下载独立 HTML</button>
+    </div>
+  </header>
+
+  <input type="file" id="imgPicker" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+  <input type="color" id="swatchColorPicker" hidden />
+
+  <main class="gallery">
+    <!-- ==================== A · cream 暖米白工具手册风 ==================== -->
+    <div class="card-wrapper selected" id="wrap-cream" data-key="cream">
+      <div class="card-caption">
+        <span>STYLE A · cream 暖米白手册风</span>
+        <button type="button" data-pick="cream">设为当前</button>
+      </div>
+      <div class="overflow-banner"><span>内容超出 1620px，底部会被裁切</span><span>建议开启「紧凑」或精简文案</span></div>
+      <article class="archive-card" id="card-cream" data-theme="cream" data-swatch="rect" data-topbar="dark">
+        <header class="archive-topbar">
+          <span data-editable data-singleline>MINI GAME ARCHIVE · VOL.01</span>
+          <span class="series-index" data-editable data-singleline>01 / 06</span>
+        </header>
+        <div class="hero-visual img-slot-clickable" data-img-slot="hero" data-slot-hint="换图 · 1080×904">
+          <img data-slot="hero" alt="叠层三消机制示意主图" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 904'%3E%3Cdefs%3E%3ClinearGradient id='bgA' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23D5E7BE'/%3E%3Cstop offset='0.58' stop-color='%23EBF2DC'/%3E%3Cstop offset='1' stop-color='%23F8F4EC'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1080' height='904' fill='url(%23bgA)'/%3E%3Ccircle cx='180' cy='150' r='90' fill='%23FFFDF8' opacity='0.55'/%3E%3Ccircle cx='890' cy='180' r='110' fill='%23FFFDF8' opacity='0.48'/%3E%3Cpath d='M0 460 Q280 380 540 435 T1080 410 L1080 904 L0 904 Z' fill='%23B8D494' opacity='0.6'/%3E%3Cpath d='M0 560 Q320 490 620 550 T1080 530 L1080 904 L0 904 Z' fill='%2399BD6F' opacity='0.34'/%3E%3Cg transform='translate(215,216)'%3E%3Crect x='0' y='16' width='136' height='142' rx='18' fill='%23708257'/%3E%3Crect x='0' y='0' width='136' height='140' rx='18' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='5'/%3E%3Crect x='34' y='34' width='68' height='72' rx='12' fill='%23E8843F'/%3E%3Cpolygon points='68,18 90,46 46,46' fill='%235B9648'/%3E%3C/g%3E%3Cg transform='translate(382,196)'%3E%3Crect x='0' y='16' width='136' height='142' rx='18' fill='%23708257'/%3E%3Crect x='0' y='0' width='136' height='140' rx='18' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='5'/%3E%3Ccircle cx='68' cy='70' r='36' fill='%235B9648'/%3E%3Ccircle cx='68' cy='70' r='16' fill='%23FFFDF8'/%3E%3C/g%3E%3Cg transform='translate(549,216)'%3E%3Crect x='0' y='16' width='136' height='142' rx='18' fill='%23708257'/%3E%3Crect x='0' y='0' width='136' height='140' rx='18' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='5'/%3E%3Crect x='36' y='44' width='64' height='54' rx='12' fill='%23F2BA49'/%3E%3Ccircle cx='68' cy='44' r='14' fill='%23E8843F'/%3E%3C/g%3E%3Cg transform='translate(716,240)'%3E%3Crect x='0' y='16' width='136' height='142' rx='18' fill='%23708257'/%3E%3Crect x='0' y='0' width='136' height='140' rx='18' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='5'/%3E%3Cpolygon points='68,30 102,94 34,94' fill='%236B9E59'/%3E%3Crect x='58' y='94' width='20' height='22' rx='4' fill='%238A6240'/%3E%3C/g%3E%3Cg transform='translate(300,294)'%3E%3Crect x='0' y='18' width='146' height='148' rx='20' fill='%236D7E55'/%3E%3Crect x='0' y='0' width='146' height='146' rx='20' fill='%23F5EFE3' stroke='%232D3B23' stroke-width='6'/%3E%3Crect x='38' y='38' width='70' height='70' rx='14' fill='%23E8843F' stroke='%232D3B23' stroke-width='4'/%3E%3C/g%3E%3Cg transform='translate(468,284)'%3E%3Crect x='0' y='18' width='146' height='148' rx='20' fill='%236D7E55'/%3E%3Crect x='0' y='0' width='146' height='146' rx='20' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='6'/%3E%3Ccircle cx='73' cy='73' r='34' fill='%237AA852' stroke='%232D3B23' stroke-width='4'/%3E%3C/g%3E%3Cg transform='translate(636,300)'%3E%3Crect x='0' y='18' width='146' height='148' rx='20' fill='%236D7E55'/%3E%3Crect x='0' y='0' width='146' height='146' rx='20' fill='%23F5EFE3' stroke='%232D3B23' stroke-width='6'/%3E%3Cpath d='M42 96 L73 42 L104 96 Z' fill='%23F2BA49' stroke='%232D3B23' stroke-width='4' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='translate(228,510)'%3E%3Crect width='624' height='88' rx='18' fill='%23E8DCC5' stroke='%232D3B23' stroke-width='5'/%3E%3Crect x='24' y='15' width='64' height='58' rx='10' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='3'/%3E%3Crect x='106' y='15' width='64' height='58' rx='10' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='3'/%3E%3Crect x='188' y='15' width='64' height='58' rx='10' fill='%23E8843F' opacity='0.28' stroke='%23AA4321' stroke-width='3' stroke-dasharray='6 5'/%3E%3Crect x='270' y='15' width='64' height='58' rx='10' fill='%23FFFDF8' opacity='0.5'/%3E%3Crect x='352' y='15' width='64' height='58' rx='10' fill='%23FFFDF8' opacity='0.5'/%3E%3Crect x='434' y='15' width='64' height='58' rx='10' fill='%23FFFDF8' opacity='0.5'/%3E%3Crect x='516' y='15' width='84' height='58' rx='10' fill='%23FFFDF8' opacity='0.5'/%3E%3C/g%3E%3C/svg%3E" />
+          <div class="hero-fade-overlay"></div>
+          <button type="button" class="pos-toggle-btn" data-pos-cycle>图位：上</button>
+        </div>
+        <div class="hero-title-block">
+          <h1 class="hero-title title-sans" data-editable data-singleline>叠层消消卡</h1>
+          <p class="hero-meta"><span data-editable data-singleline>竖屏叠层三消</span><span class="dot">·</span><span data-editable data-singleline>爆款机制拆解</span><span class="dot">·</span><span data-editable data-singleline>暖米白手册</span></p>
+        </div>
+        <div class="card-body">
+          <div class="divider"></div>
+          <section class="headline-row">
+            <div>
+              <h2 class="archetype-title" data-editable data-singleline>极简叠层强挫败</h2>
+              <p class="archetype-subtitle" data-editable data-singleline>LAYERED MATCH-3 TENSION</p>
+            </div>
+            <div class="emblem-badge" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 4L24 9.5L14 15L4 9.5Z" /><path d="M4 14L14 19.5L24 14" /><path d="M4 18.5L14 24L24 18.5" /></svg>
+            </div>
+          </section>
+          <section class="palette-section">
+            <p class="micro-label">COLOR PALETTE</p>
+            <div class="palette-grid">
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #6B9E59;"></div><span class="swatch-zh" data-editable data-singleline>草地绿</span><span class="swatch-en" data-editable data-singleline>Meadow Green</span><span class="swatch-hex" data-editable data-singleline>#6B9E59</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #F2E9D8;"></div><span class="swatch-zh" data-editable data-singleline>木纹米</span><span class="swatch-en" data-editable data-singleline>Tile Cream</span><span class="swatch-hex" data-editable data-singleline>#F2E9D8</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #E8843F;"></div><span class="swatch-zh" data-editable data-singleline>警示橙</span><span class="swatch-en" data-editable data-singleline>Slot Orange</span><span class="swatch-hex" data-editable data-singleline>#E8843F</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #2D3B23;"></div><span class="swatch-zh" data-editable data-singleline>墨叶深</span><span class="swatch-en" data-editable data-singleline>Forest Ink</span><span class="swatch-hex" data-editable data-singleline>#2D3B23</span></div>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="breakdown-section">
+            <div class="section-header"><span class="zh" data-editable data-singleline>机制拆解</span><span class="en" data-editable data-singleline>GAMEPLAY BREAKDOWN</span></div>
+            <p class="breakdown-zh" data-editable>第一关 3 秒教会规则，第二关用隐藏叠层制造“差一步就过”的挫败感。仅 7 个卡槽让每次点击不可逆，天然适合短视频即点即玩。</p>
+            <p class="breakdown-en" data-editable>Level 1 teaches the rules in 3 seconds; Level 2 stacks hidden tiles for near-miss tension across a tight 7-slot buffer.</p>
+            <div class="trio-grid">
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-1" data-slot-hint="换图 · 4:3"><img data-slot="step-1" alt="3秒零门槛" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23EDF2E4'/%3E%3Crect x='46' y='62' width='68' height='80' rx='10' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='4'/%3E%3Ccircle cx='80' cy='102' r='18' fill='%23E8843F'/%3E%3Crect x='126' y='62' width='68' height='80' rx='10' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='4'/%3E%3Ccircle cx='160' cy='102' r='18' fill='%23E8843F'/%3E%3Crect x='206' y='62' width='68' height='80' rx='10' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='4'/%3E%3Ccircle cx='240' cy='102' r='18' fill='%23E8843F'/%3E%3Cpath d='M52 178 H268' stroke='%236B9E59' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">01</span><span class="trio-title" data-editable data-singleline>3秒零门槛</span></div><span class="trio-sub" data-editable data-singleline>Instant Start</span></div>
+              </div>
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-2" data-slot-hint="换图 · 4:3"><img data-slot="step-2" alt="7格卡槽紧迫" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23F4ECE1'/%3E%3Crect x='26' y='92' width='268' height='56' rx='12' fill='%23E8DCC5' stroke='%232D3B23' stroke-width='4'/%3E%3Crect x='38' y='103' width='30' height='34' rx='5' fill='%236B9E59'/%3E%3Crect x='74' y='103' width='30' height='34' rx='5' fill='%236B9E59'/%3E%3Crect x='110' y='103' width='30' height='34' rx='5' fill='%23F2BA49'/%3E%3Crect x='146' y='103' width='30' height='34' rx='5' fill='%23F2BA49'/%3E%3Crect x='182' y='103' width='30' height='34' rx='5' fill='%23E8843F'/%3E%3Crect x='218' y='103' width='30' height='34' rx='5' fill='%23E8843F'/%3E%3Crect x='254' y='103' width='28' height='34' rx='5' fill='%23FFFDF8' stroke='%23AA4321' stroke-width='3' stroke-dasharray='4 4'/%3E%3Ccircle cx='268' cy='62' r='16' fill='%23AA4321'/%3E%3Crect x='265' y='52' width='6' height='12' rx='3' fill='%23FFFDF8'/%3E%3Ccircle cx='268' cy='70' r='3' fill='%23FFFDF8'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">02</span><span class="trio-title" data-editable data-singleline>7格卡槽紧迫</span></div><span class="trio-sub" data-editable data-singleline>7-Slot Tension</span></div>
+              </div>
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-3" data-slot-hint="换图 · 4:3"><img data-slot="step-3" alt="差一步就过关" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23EDF2E4'/%3E%3Crect x='56' y='52' width='208' height='118' rx='14' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='4'/%3E%3Crect x='82' y='88' width='156' height='18' rx='9' fill='%23E8DCC5'/%3E%3Crect x='82' y='88' width='134' height='18' rx='9' fill='%236B9E59'/%3E%3Crect x='110' y='124' width='100' height='24' rx='12' fill='%23E8843F'/%3E%3Crect x='128' y='133' width='64' height='6' rx='3' fill='%23FFFDF8'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">03</span><span class="trio-title" data-editable data-singleline>差一步就过关</span></div><span class="trio-sub" data-editable data-singleline>Near-Miss Loop</span></div>
+              </div>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="prompt-section">
+            <div class="section-header"><span class="zh" data-editable data-singleline>AI 复刻提示词</span><span class="en" data-editable data-singleline>BUILD PROMPT</span></div>
+            <div class="prompt-box">
+              <div class="prompt-box-head"><span class="prompt-badge" data-editable data-singleline>中文配方</span><span class="prompt-code-mark" data-editable data-singleline>&lt;/&gt;</span></div>
+              <p class="prompt-zh" data-editable>帮我做一个竖屏 9:16 极简叠层三消 H5 游戏。单击未遮挡方牌入底部 7 格卡槽，凑齐 3 张消除、满槽判负。第 1 关教学必过，第 2 关多层叠牌带洗牌道具，结算生成战绩卡并支持一键重开。</p>
+              <div class="prompt-foot"><p class="prompt-spec" data-editable>PORTRAIT 9:16 / TAP ONLY / SAFE AREA / SHARE CARD</p></div>
+            </div>
+          </section>
+          <section class="tags-section">
+            <div class="tags-label"><span class="zh">适合品类</span><span class="en">BEST FOR</span></div>
+            <div class="tags-pill-group">
+              <span class="tag-item" data-editable data-singleline>竖屏解压消除</span><span class="tag-sep"></span><span class="tag-item" data-editable data-singleline>地域榜单 PK</span><span class="tag-sep"></span><span class="tag-item" data-editable data-singleline>热点换皮二创</span>
+            </div>
+          </section>
+        </div>
+        <footer class="footer-strip img-slot-clickable" data-img-slot="footer" data-slot-hint="换图 · 1080×304">
+          <div class="footer-fade-overlay"></div>
+          <button type="button" class="pos-toggle-btn" data-pos-cycle>图位：下</button>
+          <img data-slot="footer" alt="底部草地装饰" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 304'%3E%3Crect width='1080' height='304' fill='%23F8F4EC'/%3E%3Cpath d='M0 176 Q210 116 430 168 T860 144 T1080 168 L1080 304 L0 304 Z' fill='%23C6DFAA'/%3E%3Cpath d='M0 220 Q260 176 520 218 T1080 202 L1080 304 L0 304 Z' fill='%238BB861' opacity='0.65'/%3E%3Cg transform='translate(112,156)'%3E%3Crect width='72' height='76' rx='12' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='4'/%3E%3Ccircle cx='36' cy='38' r='16' fill='%23E8843F'/%3E%3C/g%3E%3Cg transform='translate(242,178)'%3E%3Crect width='64' height='68' rx='11' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='4'/%3E%3Crect x='18' y='20' width='28' height='28' rx='7' fill='%236B9E59'/%3E%3C/g%3E%3Cg transform='translate(486,160)'%3E%3Crect width='108' height='80' rx='16' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='4'/%3E%3Ccircle cx='36' cy='36' r='8' fill='%232D3B23'/%3E%3Ccircle cx='72' cy='36' r='8' fill='%232D3B23'/%3E%3Crect x='46' y='46' width='16' height='8' rx='4' fill='%23E8843F'/%3E%3C/g%3E%3Cg transform='translate(778,170)'%3E%3Crect width='68' height='72' rx='12' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='4'/%3E%3Cpolygon points='34,14 54,50 14,50' fill='%23F2BA49'/%3E%3C/g%3E%3Cg transform='translate(894,158)'%3E%3Crect width='70' height='74' rx='12' fill='%23FFFDF8' stroke='%232D3B23' stroke-width='4'/%3E%3Ccircle cx='35' cy='37' r='17' fill='%236B9E59'/%3E%3C/g%3E%3C/svg%3E" />
+        </footer>
+      </article>
+    </div>
+
+    <!-- ==================== B · obsidian 暗黑情绪典藏风 ==================== -->
+    <div class="card-wrapper" id="wrap-obsidian" data-key="obsidian">
+      <div class="card-caption">
+        <span>STYLE B · obsidian 暗黑情绪风</span>
+        <button type="button" data-pick="obsidian">设为当前</button>
+      </div>
+      <div class="overflow-banner"><span>内容超出 1620px，底部会被裁切</span><span>建议开启「紧凑」或精简文案</span></div>
+      <article class="archive-card" id="card-obsidian" data-theme="obsidian" data-swatch="bevel" data-topbar="light">
+        <header class="archive-topbar">
+          <span data-editable data-singleline>GAME ART ARCHIVE · VOL.02</span>
+          <span class="series-index" data-editable data-singleline>02 / 06</span>
+        </header>
+        <div class="hero-visual img-slot-clickable" data-img-slot="hero" data-slot-hint="换图 · 1080×904">
+          <img data-slot="hero" alt="暗黑重影厚涂主视觉" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 904'%3E%3Cdefs%3E%3ClinearGradient id='bgB' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231C1018'/%3E%3Cstop offset='0.52' stop-color='%23141B26'/%3E%3Cstop offset='1' stop-color='%2311151D'/%3E%3C/linearGradient%3E%3CradialGradient id='glowB' cx='0.5' cy='0.36' r='0.48'%3E%3Cstop offset='0' stop-color='%23E4B36E' stop-opacity='0.65'/%3E%3Cstop offset='0.45' stop-color='%23C24148' stop-opacity='0.38'/%3E%3Cstop offset='1' stop-color='%2311151D' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1080' height='904' fill='url(%23bgB)'/%3E%3Crect width='1080' height='904' fill='url(%23glowB)'/%3E%3Cpolygon points='0,0 440,0 180,904 0,904' fill='%230B0D12' opacity='0.68'/%3E%3Cpolygon points='760,0 1080,0 1080,904 900,904' fill='%230B0D12' opacity='0.64'/%3E%3Cg transform='translate(540,340)'%3E%3Cpath d='M-240,-180 L280,-80 L190,190 L-190,120 Z' fill='%230B0D12' opacity='0.58'/%3E%3Cpath d='M-210,120 Q0,-220 260,30 Q40,-110 -210,120 Z' fill='%23E4B36E' opacity='0.94'/%3E%3Cpath d='M-190,145 Q-10,-165 220,55 Q30,-80 -190,145 Z' fill='%23C24148' opacity='0.88'/%3E%3Cpolygon points='0,-165 62,-42 0,18 -62,-42' fill='%233AB795' opacity='0.92' stroke='%230B0D12' stroke-width='8'/%3E%3Cpolygon points='0,-112 28,-42 0,-2 -28,-42' fill='%23F2EFE8'/%3E%3C/g%3E%3Cg stroke='%23E4B36E' stroke-width='2' opacity='0.24'%3E%3Cline x1='110' y1='640' x2='970' y2='220'/%3E%3Cline x1='150' y1='690' x2='990' y2='280'/%3E%3C/g%3E%3C/svg%3E" />
+          <div class="hero-fade-overlay"></div>
+          <button type="button" class="pos-toggle-btn" data-pos-cycle>图位：上</button>
+        </div>
+        <div class="hero-title-block">
+          <h1 class="hero-title" data-editable data-singleline>NOCTURNE</h1>
+          <p class="hero-meta"><span data-editable data-singleline>美学样卡</span><span class="dot">·</span><span data-editable data-singleline>DARK COMIC ARCHIVE</span><span class="dot">·</span><span data-editable data-singleline>暗黑典藏</span></p>
+        </div>
+        <div class="card-body">
+          <div class="divider"></div>
+          <section class="headline-row">
+            <div>
+              <h2 class="archetype-title" data-editable data-singleline>美漫重影厚涂</h2>
+              <p class="archetype-subtitle" data-editable data-singleline>HEAVY-INK COMIC IMPASTO</p>
+            </div>
+            <div class="emblem-badge" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="14,3 23,14 14,25 5,14" /><polygon points="14,8 18,14 14,20 10,14" fill="currentColor" fill-opacity="0.28" /></svg>
+            </div>
+          </section>
+          <section class="palette-section">
+            <p class="micro-label">COLOR PALETTE</p>
+            <div class="palette-grid">
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #C24148;"></div><span class="swatch-zh" data-editable data-singleline>冥焰红</span><span class="swatch-en" data-editable data-singleline>Styx Crimson</span><span class="swatch-hex" data-editable data-singleline>#C24148</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #E4B36E;"></div><span class="swatch-zh" data-editable data-singleline>神殿金</span><span class="swatch-en" data-editable data-singleline>Laurel Gold</span><span class="swatch-hex" data-editable data-singleline>#E4B36E</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #3AB795;"></div><span class="swatch-zh" data-editable data-singleline>幽冥青</span><span class="swatch-en" data-editable data-singleline>Tartarus Jade</span><span class="swatch-hex" data-editable data-singleline>#3AB795</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #0B0D12;"></div><span class="swatch-zh" data-editable data-singleline>曜石黑</span><span class="swatch-en" data-editable data-singleline>Abyss Ink</span><span class="swatch-hex" data-editable data-singleline>#0B0D12</span></div>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="breakdown-section">
+            <div class="section-header"><span class="zh" data-editable data-singleline>视觉拆解</span><span class="en" data-editable data-singleline>VISUAL BREAKDOWN</span></div>
+            <p class="breakdown-zh" data-editable>大面积纯黑硬影切出雕塑感，再把炽红、鎏金与青碧笔触压进暗底。斜 45 度等距战场里刀光弹幕一眼分明，极富古典神话张力。</p>
+            <p class="breakdown-en" data-editable>Chunky pitch-black shadows carve bold silhouettes against fiery crimson and jade highlights, keeping combat crisp.</p>
+            <div class="trio-grid">
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-1" data-slot-hint="换图 · 4:3"><img data-slot="step-1" alt="纯黑硬切影" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%231C2331'/%3E%3Cpolygon points='0,0 185,0 110,240 0,240' fill='%230B0D12'/%3E%3Cpolygon points='176,34 252,120 148,206 96,120' fill='%23C24148'/%3E%3Cpolygon points='176,34 214,120 148,206 118,120' fill='%230B0D12'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">01</span><span class="trio-title" data-editable data-singleline>纯黑硬切影</span></div><span class="trio-sub" data-editable data-singleline>Hard Shadow</span></div>
+              </div>
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-2" data-slot-hint="换图 · 4:3"><img data-slot="step-2" alt="霓虹色碰撞" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23141821'/%3E%3Cpolygon points='0,240 160,18 320,240' fill='%230B0D12'/%3E%3Crect x='46' y='52' width='120' height='46' transform='rotate(-14 106 75)' fill='%23C24148'/%3E%3Crect x='140' y='118' width='136' height='46' transform='rotate(-14 208 141)' fill='%233AB795'/%3E%3Cline x1='30' y1='190' x2='290' y2='54' stroke='%23E4B36E' stroke-width='8'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">02</span><span class="trio-title" data-editable data-singleline>霓虹色碰撞</span></div><span class="trio-sub" data-editable data-singleline>Jewel Clash</span></div>
+              </div>
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-3" data-slot-hint="换图 · 4:3"><img data-slot="step-3" alt="斜向刀光切" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%2311151D'/%3E%3Cpath d='M36 184 Q158 34 284 74 Q180 86 36 184 Z' fill='%23E4B36E'/%3E%3Cpath d='M56 196 Q170 68 278 96 Q188 112 56 196 Z' fill='%23C24148' opacity='0.88'/%3E%3Ccircle cx='216' cy='76' r='10' fill='%23F2EFE8'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">03</span><span class="trio-title" data-editable data-singleline>斜向刀光切</span></div><span class="trio-sub" data-editable data-singleline>Slash Cut</span></div>
+              </div>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="prompt-section">
+            <div class="section-header"><span class="zh" data-editable data-singleline>风格提示词</span><span class="en" data-editable data-singleline>STYLE PROMPT</span></div>
+            <div class="prompt-box">
+              <div class="prompt-box-head"><span class="prompt-badge" data-editable data-singleline>中文配方</span><span class="prompt-code-mark" data-editable data-singleline>◆</span></div>
+              <p class="prompt-zh" data-editable>美式硬派漫画重影厚涂风，古典神话戏剧构图，纯黑块面硬影配锐利褶皱，冥焰红、神殿金与幽冥青高对比，硬边高光切面。</p>
+              <div class="prompt-foot"><p class="prompt-en" data-editable>Bold comic-book impasto with heavy pitch-black shadows and angular ink lines. Contrast dark stone with crimson flames and jade accents.</p></div>
+            </div>
+          </section>
+          <section class="tags-section">
+            <div class="tags-label"><span class="zh">适合品类</span><span class="en">BEST FOR</span></div>
+            <div class="tags-pill-group">
+              <span class="tag-item" data-editable data-singleline>动作肉鸽</span><span class="tag-sep"></span><span class="tag-item" data-editable data-singleline>俯视角战斗</span><span class="tag-sep"></span><span class="tag-item" data-editable data-singleline>神话叙事</span>
+            </div>
+          </section>
+        </div>
+        <footer class="footer-strip img-slot-clickable" data-img-slot="footer" data-slot-hint="换图 · 1080×304">
+          <div class="footer-fade-overlay"></div>
+          <button type="button" class="pos-toggle-btn" data-pos-cycle>图位：下</button>
+          <img data-slot="footer" alt="暗黑岩石装饰" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 304'%3E%3Crect width='1080' height='304' fill='%2311151D'/%3E%3Cpolygon points='0,304 0,170 170,124 320,188 510,132 700,196 890,140 1080,182 1080,304' fill='%23231822'/%3E%3Cpolygon points='0,304 140,194 290,228 470,178 650,242 860,186 1080,232 1080,304' fill='%230B0D12'/%3E%3Cpolygon points='170,124 220,216 110,216' fill='%23C24148' opacity='0.58'/%3E%3Cpolygon points='510,132 546,210 468,210' fill='%23E4B36E' opacity='0.66'/%3E%3Cpolygon points='890,140 940,218 840,218' fill='%233AB795' opacity='0.58'/%3E%3C/svg%3E" />
+        </footer>
+      </article>
+    </div>
+
+    <!-- ==================== C · parchment 复古印艺手账风 ==================== -->
+    <div class="card-wrapper" id="wrap-parchment" data-key="parchment">
+      <div class="card-caption">
+        <span>STYLE C · parchment 复古印艺手账风</span>
+        <button type="button" data-pick="parchment">设为当前</button>
+      </div>
+      <div class="overflow-banner"><span>内容超出 1620px，底部会被裁切</span><span>建议开启「紧凑」或精简文案</span></div>
+      <article class="archive-card" id="card-parchment" data-theme="parchment" data-swatch="circle" data-topbar="dark">
+        <header class="archive-topbar">
+          <span data-editable data-singleline>INK &amp; SEAL ARCHIVE · VOL.01</span>
+          <span class="series-index" data-editable data-singleline>03 / 06</span>
+        </header>
+        <div class="hero-visual img-slot-clickable" data-img-slot="hero" data-slot-hint="换图 · 1080×904">
+          <img data-slot="hero" alt="复古水墨山河主视觉" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 904'%3E%3Cdefs%3E%3ClinearGradient id='bgC' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23DFD6BE'/%3E%3Cstop offset='0.55' stop-color='%23ECE2CB'/%3E%3Cstop offset='1' stop-color='%23F3EBD8'/%3E%3C/linearGradient%3E%3ClinearGradient id='mt1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%233A4240'/%3E%3Cstop offset='1' stop-color='%239BA095' stop-opacity='0.2'/%3E%3C/linearGradient%3E%3ClinearGradient id='mt2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23241E17'/%3E%3Cstop offset='1' stop-color='%236B6255' stop-opacity='0.35'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1080' height='904' fill='url(%23bgC)'/%3E%3Ccircle cx='710' cy='236' r='128' fill='%23A8322A' opacity='0.88'/%3E%3Ccircle cx='710' cy='236' r='164' fill='none' stroke='%23241E17' stroke-width='2' opacity='0.18'/%3E%3Cpath d='M0 530 Q180 270 390 420 Q580 550 760 340 Q920 190 1080 380 L1080 904 L0 904 Z' fill='url(%23mt1)'/%3E%3Cpath d='M0 610 Q230 400 470 520 Q680 620 890 450 Q990 375 1080 480 L1080 904 L0 904 Z' fill='url(%23mt2)' opacity='0.86'/%3E%3Crect x='176' y='198' width='68' height='68' rx='4' fill='%23A8322A' stroke='%23FAF4E6' stroke-width='4'/%3E%3Cpath d='M194 216 H226 M210 216 V248 M196 236 H224' stroke='%23FAF4E6' stroke-width='5' stroke-linecap='square'/%3E%3Cpath d='M120 550 Q320 510 540 545 T960 530' fill='none' stroke='%23FAF4E6' stroke-width='4' opacity='0.5'/%3E%3Cpath d='M180 595 Q380 568 600 594 T940 580' fill='none' stroke='%23FAF4E6' stroke-width='2.5' opacity='0.38'/%3E%3C/svg%3E" />
+          <div class="hero-fade-overlay"></div>
+          <button type="button" class="pos-toggle-btn" data-pos-cycle>图位：上</button>
+        </div>
+        <div class="hero-title-block">
+          <h1 class="hero-title" data-editable data-singleline>墨韵山河</h1>
+          <p class="hero-meta"><span data-editable data-singleline>东方美学</span><span class="dot">·</span><span data-editable data-singleline>SUMI-E &amp; SEAL PRINT</span><span class="dot">·</span><span data-editable data-singleline>复古印艺</span></p>
+        </div>
+        <div class="card-body">
+          <div class="divider"></div>
+          <section class="headline-row">
+            <div>
+              <h2 class="archetype-title" data-editable data-singleline>朱印宣纸意境</h2>
+              <p class="archetype-subtitle" data-editable data-singleline>WASH PAPER &amp; VERMILION SEAL</p>
+            </div>
+            <div class="emblem-badge" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none" stroke="#A8322A" stroke-width="2"><rect x="4" y="4" width="20" height="20" rx="2" /><path d="M9 10H19M14 10V19M10 16H18" stroke-linecap="square" /></svg>
+            </div>
+          </section>
+          <section class="palette-section">
+            <p class="micro-label">COLOR PALETTE</p>
+            <div class="palette-grid">
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #A8322A;"></div><span class="swatch-zh" data-editable data-singleline>朱砂印</span><span class="swatch-en" data-editable data-singleline>Seal Red</span><span class="swatch-hex" data-editable data-singleline>#A8322A</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #3A4240;"></div><span class="swatch-zh" data-editable data-singleline>青灰峦</span><span class="swatch-en" data-editable data-singleline>Mist Slate</span><span class="swatch-hex" data-editable data-singleline>#3A4240</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #D8CEB5;"></div><span class="swatch-zh" data-editable data-singleline>古宣黄</span><span class="swatch-en" data-editable data-singleline>Aged Xuan</span><span class="swatch-hex" data-editable data-singleline>#D8CEB5</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #241E17;"></div><span class="swatch-zh" data-editable data-singleline>徽墨黑</span><span class="swatch-en" data-editable data-singleline>Pine Ink</span><span class="swatch-hex" data-editable data-singleline>#241E17</span></div>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="breakdown-section">
+            <div class="section-header"><span class="zh" data-editable data-singleline>视觉拆解</span><span class="en" data-editable data-singleline>VISUAL BREAKDOWN</span></div>
+            <p class="breakdown-zh" data-editable>暖调古宣纸打底，配双细分割线与页边内框还原画册质感。画面以灰墨与留白为主，仅压一抹朱砂红印点睛，克制又耐看。</p>
+            <p class="breakdown-en" data-editable>Aged Xuan paper framed by double hairlines anchors tranquil ink washes, letting one vermilion seal lead the eye.</p>
+            <div class="trio-grid">
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-1" data-slot-hint="换图 · 4:3"><img data-slot="step-1" alt="远山分层法" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23ECE2CB'/%3E%3Cpath d='M0 150 Q90 64 170 128 Q245 78 320 132 L320 240 L0 240 Z' fill='%237D8278' opacity='0.55'/%3E%3Cpath d='M0 176 Q110 112 220 165 T320 152 L320 240 L0 240 Z' fill='%23241E17' opacity='0.82'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">01</span><span class="trio-title" data-editable data-singleline>远山分层法</span></div><span class="trio-sub" data-editable data-singleline>Ink Layers</span></div>
+              </div>
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-2" data-slot-hint="换图 · 4:3"><img data-slot="step-2" alt="大面积留白" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23F3EBD8'/%3E%3Crect x='28' y='24' width='264' height='192' fill='none' stroke='%23241E17' stroke-width='2' opacity='0.22'/%3E%3Ccircle cx='160' cy='102' r='34' fill='%23A8322A' opacity='0.9'/%3E%3Cline x1='80' y1='176' x2='240' y2='176' stroke='%23241E17' stroke-width='4' stroke-linecap='round' opacity='0.6'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">02</span><span class="trio-title" data-editable data-singleline>大面积留白</span></div><span class="trio-sub" data-editable data-singleline>Open Void</span></div>
+              </div>
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-3" data-slot-hint="换图 · 4:3"><img data-slot="step-3" alt="朱印点睛位" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23E5D9BE'/%3E%3Crect x='108' y='66' width='104' height='104' rx='6' fill='%23A8322A'/%3E%3Cpath d='M132 94 H188 M160 94 V148 M136 126 H184' stroke='%23FAF4E6' stroke-width='8' stroke-linecap='square'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">03</span><span class="trio-title" data-editable data-singleline>朱印点睛位</span></div><span class="trio-sub" data-editable data-singleline>Seal Focal</span></div>
+              </div>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="prompt-section">
+            <div class="section-header"><span class="zh" data-editable data-singleline>风格提示词</span><span class="en" data-editable data-singleline>STYLE PROMPT</span></div>
+            <div class="prompt-box">
+              <div class="prompt-box-head"><span class="prompt-badge" data-editable data-singleline>中文配方</span><span class="prompt-code-mark" data-editable data-singleline>印</span></div>
+              <p class="prompt-zh" data-editable>复古宣纸水墨画册风，暖米黄纤维底纹，青灰淡墨层叠远山轮廓，保留 40% 以上呼吸留白，重心处压一枚朱砂方印，典雅内敛。</p>
+              <div class="prompt-foot"><p class="prompt-en" data-editable>Minimalist sumi-e illustration on aged Xuan paper. Layered slate-ink mountains, generous negative space, and one vermilion seal.</p></div>
+            </div>
+          </section>
+          <section class="tags-section">
+            <div class="tags-label"><span class="zh">适合品类</span><span class="en">BEST FOR</span></div>
+            <div class="tags-pill-group">
+              <span class="tag-item" data-editable data-singleline>国风美学</span><span class="tag-sep"></span><span class="tag-item" data-editable data-singleline>品牌故事</span><span class="tag-sep"></span><span class="tag-item" data-editable data-singleline>人文书单</span>
+            </div>
+          </section>
+        </div>
+        <footer class="footer-strip img-slot-clickable" data-img-slot="footer" data-slot-hint="换图 · 1080×304">
+          <div class="footer-fade-overlay"></div>
+          <button type="button" class="pos-toggle-btn" data-pos-cycle>图位：下</button>
+          <img data-slot="footer" alt="水墨远山底部装饰" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 304'%3E%3Crect width='1080' height='304' fill='%23F3EBD8'/%3E%3Cpath d='M0 190 Q210 116 430 180 Q660 236 880 152 Q980 116 1080 170 L1080 304 L0 304 Z' fill='%233A4240' opacity='0.34'/%3E%3Cpath d='M0 234 Q260 172 560 222 Q820 264 1080 204 L1080 304 L0 304 Z' fill='%23241E17' opacity='0.78'/%3E%3Crect x='516' y='186' width='48' height='48' rx='3' fill='%23A8322A' stroke='%23FAF4E6' stroke-width='3'/%3E%3C/svg%3E" />
+        </footer>
+      </article>
+    </div>
+
+    <!-- ==================== D · ice 清透水彩极简风 ==================== -->
+    <div class="card-wrapper" id="wrap-ice" data-key="ice">
+      <div class="card-caption">
+        <span>STYLE D · ice 清透水彩极简风</span>
+        <button type="button" data-pick="ice">设为当前</button>
+      </div>
+      <div class="overflow-banner"><span>内容超出 1620px，底部会被裁切</span><span>建议开启「紧凑」或精简文案</span></div>
+      <article class="archive-card" id="card-ice" data-theme="ice" data-swatch="circle" data-topbar="dark">
+        <header class="archive-topbar">
+          <span data-editable data-singleline>CALM DESIGN ARCHIVE · VOL.01</span>
+          <span class="series-index" data-editable data-singleline>04 / 06</span>
+        </header>
+        <div class="hero-visual img-slot-clickable" data-img-slot="hero" data-slot-hint="换图 · 1080×904">
+          <img data-slot="hero" alt="清透水彩拱门几何主视觉" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 904'%3E%3Cdefs%3E%3ClinearGradient id='bgD' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23D6E7F2'/%3E%3Cstop offset='0.48' stop-color='%23ECE2EC'/%3E%3Cstop offset='1' stop-color='%23F0F5F9'/%3E%3C/linearGradient%3E%3ClinearGradient id='archD' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%232B698E' stop-opacity='0.48'/%3E%3Cstop offset='1' stop-color='%2399C1D9' stop-opacity='0.14'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1080' height='904' fill='url(%23bgD)'/%3E%3Ccircle cx='340' cy='230' r='220' fill='%23E5B9C4' opacity='0.34'/%3E%3Ccircle cx='760' cy='260' r='210' fill='%237FB5D1' opacity='0.28'/%3E%3Cpath d='M330 630 V350 A210 210 0 0 1 750 350 V630 Z' fill='url(%23archD)' stroke='%231B2632' stroke-width='2.5' stroke-opacity='0.32'/%3E%3Cpath d='M420 630 V390 A120 120 0 0 1 660 390 V630 Z' fill='%23FAFCFE' opacity='0.78' stroke='%231B2632' stroke-width='2' stroke-opacity='0.26'/%3E%3Ccircle cx='540' cy='350' r='44' fill='%23D695A6' opacity='0.78'/%3E%3Cline x1='150' y1='630' x2='930' y2='630' stroke='%231B2632' stroke-width='2' opacity='0.2'/%3E%3Cline x1='540' y1='96' x2='540' y2='306' stroke='%231B2632' stroke-width='1.5' stroke-dasharray='5 7' opacity='0.24'/%3E%3C/svg%3E" />
+          <div class="hero-fade-overlay"></div>
+          <button type="button" class="pos-toggle-btn" data-pos-cycle>图位：上</button>
+        </div>
+        <div class="hero-title-block">
+          <h1 class="hero-title" data-editable data-singleline>MIST ARCH</h1>
+          <p class="hero-meta"><span data-editable data-singleline>极简治愈</span><span class="dot">·</span><span data-editable data-singleline>WATERCOLOR GEOMETRY</span><span class="dot">·</span><span data-editable data-singleline>清透蓝粉</span></p>
+        </div>
+        <div class="card-body">
+          <div class="divider"></div>
+          <section class="headline-row">
+            <div>
+              <h2 class="archetype-title" data-editable data-singleline>通透水彩几何</h2>
+              <p class="archetype-subtitle" data-editable data-singleline>TRANSLUCENT WASH &amp; ARCH</p>
+            </div>
+            <div class="emblem-badge" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 22V13a7 7 0 0 1 14 0v9" /><circle cx="14" cy="12" r="2.2" fill="#D695A6" stroke="none" /><line x1="4" y1="22" x2="24" y2="22" /></svg>
+            </div>
+          </section>
+          <section class="palette-section">
+            <p class="micro-label">COLOR PALETTE</p>
+            <div class="palette-grid">
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #D695A6;"></div><span class="swatch-zh" data-editable data-singleline>雾樱粉</span><span class="swatch-en" data-editable data-singleline>Blush Wash</span><span class="swatch-hex" data-editable data-singleline>#D695A6</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #2B698E;"></div><span class="swatch-zh" data-editable data-singleline>冰海蓝</span><span class="swatch-en" data-editable data-singleline>Glacier Blue</span><span class="swatch-hex" data-editable data-singleline>#2B698E</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #FAFCFE;"></div><span class="swatch-zh" data-editable data-singleline>棉纸白</span><span class="swatch-en" data-editable data-singleline>Cotton Paper</span><span class="swatch-hex" data-editable data-singleline>#FAFCFE</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #4C5C6D;"></div><span class="swatch-zh" data-editable data-singleline>铅笔灰</span><span class="swatch-en" data-editable data-singleline>Graphite</span><span class="swatch-hex" data-editable data-singleline>#4C5C6D</span></div>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="breakdown-section">
+            <div class="section-header"><span class="zh" data-editable data-singleline>视觉拆解</span><span class="en" data-editable data-singleline>VISUAL BREAKDOWN</span></div>
+            <p class="breakdown-zh" data-editable>冷白棉纸搭配极细建筑线与低饱和水彩晕染，圆章与宽字距衬线营造安静的呼吸感。蓝粉双色克制不腻，极适合治愈系专题。</p>
+            <p class="breakdown-en" data-editable>Fine architectural lines anchor soft blush and glacier-blue washes across porcelain paper for a calm editorial rhythm.</p>
+            <div class="trio-grid">
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-1" data-slot-hint="换图 · 4:3"><img data-slot="step-1" alt="湿画法晕染" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23EDF3F8'/%3E%3Ccircle cx='122' cy='122' r='68' fill='%23D695A6' opacity='0.44'/%3E%3Ccircle cx='194' cy='116' r='68' fill='%232B698E' opacity='0.36'/%3E%3Ccircle cx='160' cy='120' r='26' fill='%23FAFCFE' opacity='0.78'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">01</span><span class="trio-title" data-editable data-singleline>湿画法晕染</span></div><span class="trio-sub" data-editable data-singleline>Color Wash</span></div>
+              </div>
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-2" data-slot-hint="换图 · 4:3"><img data-slot="step-2" alt="极细几何线" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23F4F8FB'/%3E%3Cpath d='M90 198 V110 A70 70 0 0 1 230 110 V198' fill='none' stroke='%234C5C6D' stroke-width='2.5'/%3E%3Cpath d='M120 198 V126 A40 40 0 0 1 200 126 V198' fill='%232B698E' fill-opacity='0.18' stroke='%234C5C6D' stroke-width='2'/%3E%3Cline x1='52' y1='198' x2='268' y2='198' stroke='%234C5C6D' stroke-width='2'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">02</span><span class="trio-title" data-editable data-singleline>极细几何线</span></div><span class="trio-sub" data-editable data-singleline>Arch Lines</span></div>
+              </div>
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-3" data-slot-hint="换图 · 4:3"><img data-slot="step-3" alt="双色渐变域" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Cdefs%3E%3ClinearGradient id='gD3' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23D695A6'/%3E%3Cstop offset='0.5' stop-color='%23E8EDF3'/%3E%3Cstop offset='1' stop-color='%232B698E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='320' height='240' fill='%23EDF3F8'/%3E%3Crect x='46' y='82' width='228' height='76' rx='38' fill='url(%23gD3)' opacity='0.82'/%3E%3Ccircle cx='160' cy='120' r='16' fill='%23FAFCFE'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">03</span><span class="trio-title" data-editable data-singleline>双色渐变域</span></div><span class="trio-sub" data-editable data-singleline>Mood Shift</span></div>
+              </div>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="prompt-section">
+            <div class="section-header"><span class="zh" data-editable data-singleline>风格提示词</span><span class="en" data-editable data-singleline>STYLE PROMPT</span></div>
+            <div class="prompt-box">
+              <div class="prompt-box-head"><span class="prompt-badge" data-editable data-singleline>中文配方</span><span class="prompt-code-mark" data-editable data-singleline>✦</span></div>
+              <p class="prompt-zh" data-editable>通透冷压棉纸水彩插画风，融入极细铅笔建筑拱门，雾樱粉与冰海蓝湿画法轻晕，保留大片洁净留白与柔和光感，安静治愈。</p>
+              <div class="prompt-foot"><p class="prompt-en" data-editable>Translucent watercolor on cold-press cotton paper with fine arch linework and generous blush-rose and glacier-blue negative space.</p></div>
+            </div>
+          </section>
+          <section class="tags-section">
+            <div class="tags-label"><span class="zh">适合品类</span><span class="en">BEST FOR</span></div>
+            <div class="tags-pill-group">
+              <span class="tag-item" data-editable data-singleline>建筑极简</span><span class="tag-sep"></span><span class="tag-item" data-editable data-singleline>情绪治愈</span><span class="tag-sep"></span><span class="tag-item" data-editable data-singleline>轻工具产品</span>
+            </div>
+          </section>
+        </div>
+        <footer class="footer-strip img-slot-clickable" data-img-slot="footer" data-slot-hint="换图 · 1080×304">
+          <div class="footer-fade-overlay"></div>
+          <button type="button" class="pos-toggle-btn" data-pos-cycle>图位：下</button>
+          <img data-slot="footer" alt="清透几何拱门底部装饰" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 304'%3E%3Crect width='1080' height='304' fill='%23F0F5F9'/%3E%3Cpath d='M0 206 H1080 V304 H0 Z' fill='%23D6E4EE' opacity='0.58'/%3E%3Cpath d='M120 304 V196 A80 80 0 0 1 280 196 V304 Z' fill='%23D695A6' opacity='0.34'/%3E%3Cpath d='M450 304 V170 A90 90 0 0 1 630 170 V304 Z' fill='%232B698E' opacity='0.32'/%3E%3Cpath d='M780 304 V206 A76 76 0 0 1 932 206 V304 Z' fill='%23D695A6' opacity='0.28'/%3E%3Cline x1='80' y1='258' x2='1000' y2='258' stroke='%234C5C6D' stroke-width='2' opacity='0.24'/%3E%3C/svg%3E" />
+        </footer>
+      </article>
+    </div>
+
+    <!-- ==================== E · pop 波普高反差潮酷风 ==================== -->
+    <div class="card-wrapper" id="wrap-pop" data-key="pop">
+      <div class="card-caption">
+        <span>STYLE E · pop 波普高反差潮酷风</span>
+        <button type="button" data-pick="pop">设为当前</button>
+      </div>
+      <div class="overflow-banner"><span>内容超出 1620px，底部会被裁切</span><span>建议开启「紧凑」或精简文案</span></div>
+      <article class="archive-card" id="card-pop" data-theme="pop" data-swatch="square" data-topbar="light">
+        <header class="archive-topbar">
+          <span data-editable data-singleline>POP ZINE ARCHIVE · VOL.01</span>
+          <span class="series-index" data-editable data-singleline>05 / 06</span>
+        </header>
+        <div class="hero-visual img-slot-clickable" data-img-slot="hero" data-slot-hint="换图 · 1080×904">
+          <img data-slot="hero" alt="波普拼贴斜切高反差主视觉" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 904'%3E%3Crect width='1080' height='904' fill='%23151418'/%3E%3Cpolygon points='0,0 1080,0 1080,350 0,660' fill='%23D91E39'/%3E%3Cpolygon points='0,160 1080,0 1080,140 0,470' fill='%23151418'/%3E%3Cpolygon points='190,104 890,248 760,586 110,450' fill='%23FFFFFF'/%3E%3Cpolygon points='235,142 848,272 736,552 152,428' fill='%23151418'/%3E%3Cpolygon points='540,180 592,306 728,316 622,402 656,536 540,462 424,536 458,402 352,316 488,306' fill='%23E52B44' stroke='%23FFFFFF' stroke-width='12'/%3E%3Ccircle cx='216' cy='176' r='26' fill='%23FFFFFF'/%3E%3Ccircle cx='866' cy='498' r='34' fill='%23D91E39' stroke='%23FFFFFF' stroke-width='8'/%3E%3Cg stroke='%23FFFFFF' stroke-width='4' opacity='0.28'%3E%3Cline x1='40' y1='740' x2='440' y2='60'/%3E%3Cline x1='80' y1='780' x2='520' y2='40'/%3E%3C/g%3E%3C/svg%3E" />
+          <div class="hero-fade-overlay"></div>
+          <button type="button" class="pos-toggle-btn" data-pos-cycle>图位：上</button>
+        </div>
+        <div class="hero-title-block">
+          <h1 class="hero-title" data-editable data-singleline>PHANTOM 05</h1>
+          <p class="hero-meta"><span data-editable data-singleline>潮酷波普</span><span class="dot">·</span><span data-editable data-singleline>COMIC COLLAGE ZINE</span><span class="dot">·</span><span data-editable data-singleline>高反差红黑</span></p>
+        </div>
+        <div class="card-body">
+          <div class="divider"></div>
+          <section class="headline-row">
+            <div>
+              <h2 class="archetype-title" data-editable data-singleline>红黑斜切波普</h2>
+              <p class="archetype-subtitle" data-editable data-singleline>HIGH-CONTRAST POP COLLAGE</p>
+            </div>
+            <div class="emblem-badge" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="currentColor"><polygon points="14,3 17.2,10.2 25,11 19,16.2 20.8,24 14,19.8 7.2,24 9,16.2 3,11 10.8,10.2" /></svg>
+            </div>
+          </section>
+          <section class="palette-section">
+            <p class="micro-label">COLOR PALETTE</p>
+            <div class="palette-grid">
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #D91E39;"></div><span class="swatch-zh" data-editable data-singleline>潮红</span><span class="swatch-en" data-editable data-singleline>Pop Crimson</span><span class="swatch-hex" data-editable data-singleline>#D91E39</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #F2A7B5;"></div><span class="swatch-zh" data-editable data-singleline>霓虹粉</span><span class="swatch-en" data-editable data-singleline>Shock Pink</span><span class="swatch-hex" data-editable data-singleline>#F2A7B5</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #FFFFFF;"></div><span class="swatch-zh" data-editable data-singleline>撕纸白</span><span class="swatch-en" data-editable data-singleline>Paper White</span><span class="swatch-hex" data-editable data-singleline>#FFFFFF</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #151418;"></div><span class="swatch-zh" data-editable data-singleline>炭黑墨</span><span class="swatch-en" data-editable data-singleline>Carbon Ink</span><span class="swatch-hex" data-editable data-singleline>#151418</span></div>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="breakdown-section">
+            <div class="section-header"><span class="zh" data-editable data-singleline>视觉拆解</span><span class="en" data-editable data-singleline>VISUAL BREAKDOWN</span></div>
+            <p class="breakdown-zh" data-editable>纯黑底配潮红与亮白三色硬撞，用斜切色带、白框方章与 2px 锐利分割线拉满杂志能量。每一块都像漫画分镜一样抓眼球。</p>
+            <p class="breakdown-en" data-editable>Stark carbon, crimson, and white cutouts collide along bold diagonals to turn every block into a punchy panel.</p>
+            <div class="trio-grid">
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-1" data-slot-hint="换图 · 4:3"><img data-slot="step-1" alt="斜切构图" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23151418'/%3E%3Cpolygon points='0,160 320,28 320,124 0,240' fill='%23D91E39'/%3E%3Crect x='76' y='74' width='168' height='88' transform='rotate(-8 160 118)' fill='%23FFFFFF'/%3E%3Crect x='94' y='92' width='132' height='52' transform='rotate(-8 160 118)' fill='%23151418'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">01</span><span class="trio-title" data-editable data-singleline>斜切动态构图</span></div><span class="trio-sub" data-editable data-singleline>Skew Frame</span></div>
+              </div>
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-2" data-slot-hint="换图 · 4:3"><img data-slot="step-2" alt="白框撞色" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23201E25'/%3E%3Crect x='46' y='54' width='112' height='132' fill='%23D91E39' stroke='%23FFFFFF' stroke-width='8'/%3E%3Crect x='162' y='54' width='112' height='132' fill='%23151418' stroke='%23FFFFFF' stroke-width='8'/%3E%3Ccircle cx='218' cy='120' r='28' fill='%23F2A7B5'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">02</span><span class="trio-title" data-editable data-singleline>三色硬撞对比</span></div><span class="trio-sub" data-editable data-singleline>Bold Contrast</span></div>
+              </div>
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-3" data-slot-hint="换图 · 4:3"><img data-slot="step-3" alt="动势速度线" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23151418'/%3E%3Cpolygon points='28,194 292,46 292,98 28,220' fill='%23FFFFFF'/%3E%3Cpolygon points='60,156 260,34 260,72 60,180' fill='%23D91E39'/%3E%3Cpolygon points='160,82 178,118 218,120 186,144 196,182 160,160 124,182 134,144 102,120 142,118' fill='%23FFFFFF'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">03</span><span class="trio-title" data-editable data-singleline>漫画动势切线</span></div><span class="trio-sub" data-editable data-singleline>Speedlines</span></div>
+              </div>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="prompt-section">
+            <div class="section-header"><span class="zh" data-editable data-singleline>风格提示词</span><span class="en" data-editable data-singleline>STYLE PROMPT</span></div>
+            <div class="prompt-box">
+              <div class="prompt-box-head"><span class="prompt-badge" data-editable data-singleline>中文配方</span><span class="prompt-code-mark" data-editable data-singleline>★</span></div>
+              <p class="prompt-zh" data-editable>日式波普漫画拼贴杂志风，潮红、纯黑与亮白硬边撞色，大胆斜切分镜与白边撕纸质感，配速度线与星芒符号，冲击力极强。</p>
+              <div class="prompt-foot"><p class="prompt-spec" data-editable>STARK 3-COLOR / DIAGONAL CUT / BOLD SANS / ZINE ENERGY</p></div>
+            </div>
+          </section>
+          <section class="tags-section">
+            <div class="tags-label"><span class="zh">适合品类</span><span class="en">BEST FOR</span></div>
+            <div class="tags-pill-group">
+              <span class="tag-item" data-editable data-singleline>二次元潮玩</span><span class="tag-sep"></span><span class="tag-item" data-editable data-singleline>动效视觉</span><span class="tag-sep"></span><span class="tag-item" data-editable data-singleline>爆点拆解卡</span>
+            </div>
+          </section>
+        </div>
+        <footer class="footer-strip img-slot-clickable" data-img-slot="footer" data-slot-hint="换图 · 1080×304">
+          <div class="footer-fade-overlay"></div>
+          <button type="button" class="pos-toggle-btn" data-pos-cycle>图位：下</button>
+          <img data-slot="footer" alt="波普斜切底部装饰" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 304'%3E%3Crect width='1080' height='304' fill='%23151418'/%3E%3Cpolygon points='0,304 0,192 380,126 740,214 1080,136 1080,304' fill='%23D91E39'/%3E%3Cpolygon points='0,304 220,220 580,260 900,198 1080,240 1080,304' fill='%23151418'/%3E%3Cpolygon points='190,158 208,200 252,204 218,230 228,272 190,248 152,272 162,230 128,204 172,200' fill='%23FFFFFF'/%3E%3Crect x='770' y='168' width='120' height='68' transform='rotate(-8 830 202)' fill='%23FFFFFF' stroke='%23151418' stroke-width='6'/%3E%3C/svg%3E" />
+        </footer>
+      </article>
+    </div>
+
+    <!-- ==================== F · blueprint 瑞士网格技术蓝图风 ==================== -->
+    <div class="card-wrapper" id="wrap-blueprint" data-key="blueprint">
+      <div class="card-caption">
+        <span>STYLE F · blueprint 瑞士网格蓝图风</span>
+        <button type="button" data-pick="blueprint">设为当前</button>
+      </div>
+      <div class="overflow-banner"><span>内容超出 1620px，底部会被裁切</span><span>建议开启「紧凑」或精简文案</span></div>
+      <article class="archive-card" id="card-blueprint" data-theme="blueprint" data-swatch="square" data-topbar="light">
+        <header class="archive-topbar">
+          <span data-editable data-singleline>SYSTEM ARCHIVE · REV 2.6</span>
+          <span class="series-index" data-editable data-singleline>06 / 06</span>
+        </header>
+        <div class="hero-visual img-slot-clickable" data-img-slot="hero" data-slot-hint="换图 · 1080×904">
+          <img data-slot="hero" alt="瑞士网格系统架构蓝图主视觉" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 904'%3E%3Cdefs%3E%3ClinearGradient id='bgF' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23162447'/%3E%3Cstop offset='0.56' stop-color='%231D4ED8'/%3E%3Cstop offset='1' stop-color='%23F2F4F7'/%3E%3C/linearGradient%3E%3Cpattern id='gridF' width='64' height='64' patternUnits='userSpaceOnUse'%3E%3Cpath d='M 64 0 L 0 0 0 64' fill='none' stroke='%23FFFFFF' stroke-width='1' stroke-opacity='0.18'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='1080' height='904' fill='url(%23bgF)'/%3E%3Crect width='1080' height='660' fill='url(%23gridF)'/%3E%3Cg transform='translate(540,320)'%3E%3Crect x='-290' y='-132' width='170' height='120' rx='6' fill='%23FFFFFF' stroke='%23161922' stroke-width='4'/%3E%3Crect x='-262' y='-102' width='80' height='14' rx='2' fill='%231D4ED8'/%3E%3Crect x='-262' y='-76' width='114' height='10' rx='2' fill='%23CBD5E1'/%3E%3Crect x='-262' y='-56' width='92' height='10' rx='2' fill='%23CBD5E1'/%3E%3Crect x='-85' y='-156' width='170' height='168' rx='6' fill='%23161922' stroke='%23FFFFFF' stroke-width='4'/%3E%3Ccircle cx='0' cy='-96' r='30' fill='none' stroke='%2360A5FA' stroke-width='6'/%3E%3Ccircle cx='0' cy='-96' r='10' fill='%23FFFFFF'/%3E%3Crect x='-56' y='-42' width='112' height='12' rx='2' fill='%231D4ED8'/%3E%3Crect x='-56' y='-20' width='84' height='10' rx='2' fill='%2394A3B8'/%3E%3Crect x='120' y='-132' width='170' height='120' rx='6' fill='%23FFFFFF' stroke='%23161922' stroke-width='4'/%3E%3Crect x='148' y='-102' width='114' height='42' rx='3' fill='%23DBEAFE' stroke='%231D4ED8' stroke-width='3'/%3E%3Crect x='148' y='-48' width='76' height='10' rx='2' fill='%23CBD5E1'/%3E%3Cline x1='-120' y1='-72' x2='-85' y2='-72' stroke='%23FFFFFF' stroke-width='5'/%3E%3Cline x1='85' y1='-72' x2='120' y2='-72' stroke='%23FFFFFF' stroke-width='5'/%3E%3Crect x='-204' y='74' width='408' height='64' rx='6' fill='%23FFFFFF' fill-opacity='0.94' stroke='%23161922' stroke-width='4'/%3E%3Crect x='-174' y='98' width='220' height='16' rx='3' fill='%231D4ED8'/%3E%3Crect x='64' y='98' width='112' height='16' rx='3' fill='%23E2E8F0'/%3E%3Cline x1='0' y1='12' x2='0' y2='74' stroke='%23FFFFFF' stroke-width='5' stroke-dasharray='8 6'/%3E%3C/g%3E%3C/svg%3E" />
+          <div class="hero-fade-overlay"></div>
+          <button type="button" class="pos-toggle-btn" data-pos-cycle>图位：上</button>
+        </div>
+        <div class="hero-title-block">
+          <h1 class="hero-title" data-editable data-singleline>AGENT STACK</h1>
+          <p class="hero-meta"><span data-editable data-singleline>系统架构</span><span class="dot">·</span><span data-editable data-singleline>SWISS GRID BLUEPRINT</span><span class="dot">·</span><span data-editable data-singleline>克莱因蓝</span></p>
+        </div>
+        <div class="card-body">
+          <div class="divider"></div>
+          <section class="headline-row">
+            <div>
+              <h2 class="archetype-title" data-editable data-singleline>瑞士网格技术蓝图</h2>
+              <p class="archetype-subtitle" data-editable data-singleline>MODULAR ARCHITECTURE SPEC</p>
+            </div>
+            <div class="emblem-badge" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none" stroke="#1D4ED8" stroke-width="1.8"><rect x="4" y="4" width="8" height="8" rx="1" /><rect x="16" y="4" width="8" height="8" rx="1" /><rect x="4" y="16" width="8" height="8" rx="1" /><rect x="16" y="16" width="8" height="8" rx="1" fill="#1D4ED8" /></svg>
+            </div>
+          </section>
+          <section class="palette-section">
+            <p class="micro-label">COLOR PALETTE</p>
+            <div class="palette-grid">
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #1D4ED8;"></div><span class="swatch-zh" data-editable data-singleline>克莱因蓝</span><span class="swatch-en" data-editable data-singleline>Cobalt Blue</span><span class="swatch-hex" data-editable data-singleline>#1D4ED8</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #60A5FA;"></div><span class="swatch-zh" data-editable data-singleline>信号青蓝</span><span class="swatch-en" data-editable data-singleline>Signal Sky</span><span class="swatch-hex" data-editable data-singleline>#60A5FA</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #FFFFFF;"></div><span class="swatch-zh" data-editable data-singleline>纯白图纸</span><span class="swatch-en" data-editable data-singleline>Grid White</span><span class="swatch-hex" data-editable data-singleline>#FFFFFF</span></div>
+              <div class="swatch-item"><div class="swatch-chip" style="--c: #161922;"></div><span class="swatch-zh" data-editable data-singleline>哑光碳黑</span><span class="swatch-en" data-editable data-singleline>Carbon Core</span><span class="swatch-hex" data-editable data-singleline>#161922</span></div>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="breakdown-section">
+            <div class="section-header"><span class="zh" data-editable data-singleline>架构拆解</span><span class="en" data-editable data-singleline>SYSTEM BREAKDOWN</span></div>
+            <p class="breakdown-zh" data-editable>冷静精确的瑞士排版：冷灰画布搭配锐利 4px 纯白模块与克莱因蓝，剥离装饰噪音，适合沉淀工作流与技术对比。</p>
+            <p class="breakdown-en" data-editable>Precision Swiss-grid layout pairs matte cool-grey paper with sharp 4px modules and cobalt accents for technical clarity.</p>
+            <div class="trio-grid">
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-1" data-slot-hint="换图 · 4:3"><img data-slot="step-1" alt="输入编排节点" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23E6EBF3'/%3E%3Crect x='36' y='88' width='68' height='64' rx='4' fill='%23FFFFFF' stroke='%23161922' stroke-width='3'/%3E%3Crect x='126' y='88' width='68' height='64' rx='4' fill='%231D4ED8'/%3E%3Crect x='216' y='88' width='68' height='64' rx='4' fill='%23FFFFFF' stroke='%23161922' stroke-width='3'/%3E%3Cline x1='104' y1='120' x2='126' y2='120' stroke='%23161922' stroke-width='4'/%3E%3Cline x1='194' y1='120' x2='216' y2='120' stroke='%23161922' stroke-width='4'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">01</span><span class="trio-title" data-editable data-singleline>模块化输入层</span></div><span class="trio-sub" data-editable data-singleline>Input Nodes</span></div>
+              </div>
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-2" data-slot-hint="换图 · 4:3"><img data-slot="step-2" alt="严密网格对齐" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23EEF2F7'/%3E%3Crect x='54' y='46' width='96' height='64' rx='3' fill='%23FFFFFF' stroke='%231D4ED8' stroke-width='2.5'/%3E%3Crect x='170' y='46' width='96' height='64' rx='3' fill='%23DBEAFE' stroke='%231D4ED8' stroke-width='2.5'/%3E%3Crect x='54' y='130' width='212' height='64' rx='3' fill='%23161922'/%3E%3Crect x='76' y='154' width='120' height='16' rx='2' fill='%2360A5FA'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">02</span><span class="trio-title" data-editable data-singleline>严密栅格对齐</span></div><span class="trio-sub" data-editable data-singleline>Grid Logic</span></div>
+              </div>
+              <div class="trio-card">
+                <div class="trio-thumb img-slot-clickable" data-img-slot="step-3" data-slot-hint="换图 · 4:3"><img data-slot="step-3" alt="可验证输出指标" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23E6EBF3'/%3E%3Crect x='52' y='136' width='40' height='58' rx='2' fill='%2394A3B8'/%3E%3Crect x='110' y='102' width='40' height='92' rx='2' fill='%2360A5FA'/%3E%3Crect x='168' y='68' width='40' height='126' rx='2' fill='%231D4ED8'/%3E%3Crect x='226' y='48' width='40' height='146' rx='2' fill='%23161922'/%3E%3Cline x1='38' y1='194' x2='282' y2='194' stroke='%23161922' stroke-width='3'/%3E%3C/svg%3E" /></div>
+                <div class="trio-caption"><div class="trio-caption-top"><span class="trio-num">03</span><span class="trio-title" data-editable data-singleline>可量化验收条</span></div><span class="trio-sub" data-editable data-singleline>Telemetry</span></div>
+              </div>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="prompt-section">
+            <div class="section-header"><span class="zh" data-editable data-singleline>复刻配方</span><span class="en" data-editable data-singleline>BUILD SPEC</span></div>
+            <div class="prompt-box">
+              <div class="prompt-box-head"><span class="prompt-badge" data-editable data-singleline>中文配方</span><span class="prompt-code-mark" data-editable data-singleline>&lt;/&gt;</span></div>
+              <p class="prompt-zh" data-editable>瑞士国际主义蓝图卡片风，冷灰画布配合纯白 4px 锐利圆角模块，强调色锁定克莱因蓝 #1D4ED8 与碳黑 #161922。头图用等距流程与正交网格构成。</p>
+              <div class="prompt-foot"><p class="prompt-spec" data-editable>SWISS GRID / 4PX RADII / COBALT #1D4ED8 / MONO SPEC</p></div>
+            </div>
+          </section>
+          <section class="tags-section">
+            <div class="tags-label"><span class="zh">适合品类</span><span class="en">BEST FOR</span></div>
+            <div class="tags-pill-group">
+              <span class="tag-item" data-editable data-singleline>AI 工作流</span><span class="tag-sep"></span><span class="tag-item" data-editable data-singleline>产品方法论</span><span class="tag-sep"></span><span class="tag-item" data-editable data-singleline>架构拆解卡</span>
+            </div>
+          </section>
+        </div>
+        <!-- 精修：轻盈浅灰瑞士蓝图网格底带（告别沉重网页深蓝 Footer） -->
+        <footer class="footer-strip img-slot-clickable" data-img-slot="footer" data-slot-hint="换图 · 1080×304">
+          <div class="footer-fade-overlay"></div>
+          <button type="button" class="pos-toggle-btn" data-pos-cycle>图位：下</button>
+          <img data-slot="footer" alt="浅灰蓝图网格底部装饰" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 304'%3E%3Cdefs%3E%3Cpattern id='gFootLt' width='44' height='44' patternUnits='userSpaceOnUse'%3E%3Cpath d='M 44 0 L 0 0 0 44' fill='none' stroke='%231D4ED8' stroke-width='1' stroke-opacity='0.14'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='1080' height='304' fill='%23F2F4F7'/%3E%3Crect y='110' width='1080' height='194' fill='%23E8EEF6'/%3E%3Crect y='110' width='1080' height='194' fill='url(%23gFootLt)'/%3E%3Cline x1='60' y1='212' x2='1020' y2='212' stroke='%23161922' stroke-width='2' stroke-opacity='0.18' stroke-dasharray='6 6'/%3E%3Crect x='96' y='176' width='152' height='72' rx='4' fill='%23FFFFFF' stroke='%23161922' stroke-width='2.5'/%3E%3Crect x='116' y='198' width='86' height='10' rx='2' fill='%231D4ED8'/%3E%3Crect x='116' y='218' width='58' height='8' rx='2' fill='%2394A3B8'/%3E%3Crect x='304' y='184' width='118' height='56' rx='4' fill='%231D4ED8'/%3E%3Crect x='324' y='208' width='78' height='8' rx='2' fill='%23FFFFFF'/%3E%3Crect x='478' y='176' width='158' height='72' rx='4' fill='%23161922'/%3E%3Ccircle cx='516' cy='212' r='16' fill='none' stroke='%2360A5FA' stroke-width='4'/%3E%3Crect x='546' y='206' width='68' height='12' rx='2' fill='%23FFFFFF'/%3E%3Crect x='692' y='188' width='120' height='48' rx='4' fill='%2360A5FA' opacity='0.35' stroke='%231D4ED8' stroke-width='2'/%3E%3Crect x='866' y='176' width='118' height='72' rx='4' fill='%23FFFFFF' stroke='%231D4ED8' stroke-width='2.5'/%3E%3Crect x='886' y='198' width='78' height='28' rx='2' fill='%23DBEAFE'/%3E%3C/svg%3E" />
+        </footer>
+      </article>
+    </div>
+  </main>
+
+  <div class="wb-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const ALL_KEYS = ['cream', 'obsidian', 'parchment', 'ice', 'pop', 'blueprint'];
+      const ALIASES = { left: 'cream', right: 'obsidian' };
+
+      const params = new URLSearchParams(location.search);
+      const rawExport = params.get('export');
+      if (rawExport) {
+        const targetKey = ALIASES[rawExport] || rawExport;
+        document.body.classList.add('export-mode');
+        ALL_KEYS.forEach((k) => {
+          const wrap = document.getElementById('wrap-' + k);
+          if (wrap && k !== targetKey) wrap.classList.add('hidden-export');
+        });
+        return;
+      }
+
+      const themeSelect = document.getElementById('themeSelect');
+      const swatchSelect = document.getElementById('swatchSelect');
+      const topbarSelect = document.getElementById('topbarSelect');
+      const accentPicker = document.getElementById('accentPicker');
+      const compactToggle = document.getElementById('compactToggle');
+      const editToggle = document.getElementById('editToggle');
+      const copyHtmlBtn = document.getElementById('copyHtmlBtn');
+      const downloadHtmlBtn = document.getElementById('downloadHtmlBtn');
+      const imgPicker = document.getElementById('imgPicker');
+      const swatchColorPicker = document.getElementById('swatchColorPicker');
+      const toast = document.getElementById('toast');
+
+      let activeKey = 'cream';
+      let isEditing = false;
+      let pendingImgEl = null;
+      let pendingSwatchItem = null;
+
+      const POS_OPTIONS = [
+        { val: 'center top', label: '上' },
+        { val: 'center center', label: '中' },
+        { val: 'center bottom', label: '下' }
+      ];
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast.t);
+        showToast.t = setTimeout(() => toast.classList.remove('show'), 2400);
+      }
+
+      function hexToRgbTuple(hex) {
+        const h = hex.replace('#', '');
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+      }
+
+      function pickContrastInk(hex) {
+        const [r, g, b] = hexToRgbTuple(hex).map((v) => {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        });
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return lum > 0.36 ? '#11151D' : '#FFFFFF';
+      }
+
+      function checkOverflow(key) {
+        const wrap = document.getElementById('wrap-' + key);
+        const card = document.getElementById('card-' + key);
+        if (!wrap || !card) return;
+        const delta = Math.round(card.scrollHeight - card.clientHeight);
+        const isOverflow = delta > 2;
+        wrap.classList.toggle('has-overflow', isOverflow);
+        if (isOverflow) {
+          wrap.querySelector('.overflow-banner span').textContent = '内容超出 ' + delta + 'px，底部将被裁切';
+        }
+      }
+
+      function checkAllOverflows() {
+        ALL_KEYS.forEach(checkOverflow);
+      }
+
+      function syncControls(key) {
+        const card = document.getElementById('card-' + key);
+        themeSelect.value = card.getAttribute('data-theme');
+        swatchSelect.value = card.getAttribute('data-swatch');
+        topbarSelect.value = card.getAttribute('data-topbar') || 'light';
+        compactToggle.classList.toggle('active', card.classList.contains('compact'));
+        const computedAccent = getComputedStyle(card).getPropertyValue('--accent').trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(computedAccent)) accentPicker.value = computedAccent;
+      }
+
+      function selectCard(key) {
+        if (!ALL_KEYS.includes(key)) return;
+        activeKey = key;
+        ALL_KEYS.forEach((k) => {
+          document.getElementById('wrap-' + k).classList.toggle('selected', k === key);
+        });
+        document.querySelectorAll('.workbench-bar [data-pick]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.pick === key);
+        });
+        syncControls(key);
+      }
+
+      document.querySelectorAll('[data-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectCard(btn.dataset.pick);
+          if (btn.closest('.workbench-bar')) {
+            document.getElementById('wrap-' + btn.dataset.pick).scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+          }
+        });
+      });
+
+      themeSelect.addEventListener('change', () => {
+        const card = document.getElementById('card-' + activeKey);
+        card.setAttribute('data-theme', themeSelect.value);
+        card.style.removeProperty('--accent');
+        card.style.removeProperty('--badge-bg');
+        card.style.removeProperty('--accent-ink');
+        syncControls(activeKey);
+        checkOverflow(activeKey);
+      });
+
+      swatchSelect.addEventListener('change', () => {
+        document.getElementById('card-' + activeKey).setAttribute('data-swatch', swatchSelect.value);
+        checkOverflow(activeKey);
+      });
+
+      topbarSelect.addEventListener('change', () => {
+        document.getElementById('card-' + activeKey).setAttribute('data-topbar', topbarSelect.value);
+      });
+
+      accentPicker.addEventListener('input', () => {
+        const card = document.getElementById('card-' + activeKey);
+        const hex = accentPicker.value.toUpperCase();
+        card.style.setProperty('--accent', hex);
+        card.style.setProperty('--badge-bg', hex);
+        card.style.setProperty('--accent-ink', pickContrastInk(hex));
+      });
+
+      compactToggle.addEventListener('click', () => {
+        const card = document.getElementById('card-' + activeKey);
+        card.classList.toggle('compact');
+        compactToggle.classList.toggle('active', card.classList.contains('compact'));
+        checkOverflow(activeKey);
+      });
+
+      editToggle.addEventListener('click', () => {
+        isEditing = !isEditing;
+        document.body.classList.toggle('editing', isEditing);
+        editToggle.classList.toggle('active', isEditing);
+        editToggle.textContent = isEditing ? '退出编辑' : '开启改字换图';
+        document.querySelectorAll('.archive-card [data-editable]').forEach((node) => {
+          node.setAttribute('contenteditable', isEditing ? 'true' : 'false');
+        });
+        showToast(isEditing ? '已开启：改字 / 点色块调色 / 点图片槽换图' : '已退出编辑模式');
+      });
+
+      // 安全编辑：单行禁回车、纯文本粘贴、HEX 同步色块、实时溢出检测
+      document.querySelectorAll('.archive-card [data-editable]').forEach((node) => {
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && node.hasAttribute('data-singleline')) {
+            e.preventDefault();
+            node.blur();
+          }
+        });
+        node.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+          document.execCommand('insertText', false, node.hasAttribute('data-singleline') ? text.replace(/\r?\n/g, ' ') : text);
+        });
+        node.addEventListener('input', () => {
+          const card = node.closest('.archive-card');
+          if (node.classList.contains('swatch-hex')) {
+            const val = node.textContent.trim();
+            if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+              const chip = node.closest('.swatch-item').querySelector('.swatch-chip');
+              if (chip) chip.style.setProperty('--c', val.toUpperCase());
+            }
+          }
+          if (card) checkOverflow(card.id.replace('card-', ''));
+        });
+      });
+
+      // 点击色块弹出取色器并同步 HEX 文字
+      document.querySelectorAll('.archive-card .swatch-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (!isEditing) return;
+          const item = chip.closest('.swatch-item');
+          pendingSwatchItem = item;
+          const cur = (getComputedStyle(chip).getPropertyValue('--c') || '#888888').trim();
+          swatchColorPicker.value = /^#[0-9a-fA-F]{6}$/.test(cur) ? cur : '#888888';
+          swatchColorPicker.click();
+        });
+      });
+
+      swatchColorPicker.addEventListener('input', () => {
+        if (!pendingSwatchItem) return;
+        const hex = swatchColorPicker.value.toUpperCase();
+        const chip = pendingSwatchItem.querySelector('.swatch-chip');
+        const hexEl = pendingSwatchItem.querySelector('.swatch-hex');
+        if (chip) chip.style.setProperty('--c', hex);
+        if (hexEl) hexEl.textContent = hex;
+      });
+
+      // 图位（上/中/下）切换按钮
+      document.querySelectorAll('[data-pos-cycle]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const img = btn.parentElement.querySelector('img');
+          if (!img) return;
+          const curIdx = parseInt(btn.dataset.idx || (img.closest('.footer-strip') ? '2' : '0'), 10);
+          const nextIdx = (curIdx + 1) % POS_OPTIONS.length;
+          btn.dataset.idx = String(nextIdx);
+          img.style.objectPosition = POS_OPTIONS[nextIdx].val;
+          btn.textContent = '图位：' + POS_OPTIONS[nextIdx].label;
+        });
+      });
+
+      // 点击图片槽上传本地图片
+      document.querySelectorAll('.img-slot-clickable').forEach((slot) => {
+        slot.addEventListener('click', (e) => {
+          if (!isEditing || e.target.closest('.pos-toggle-btn')) return;
+          e.preventDefault();
+          const img = slot.querySelector('img');
+          if (!img) return;
+          pendingImgEl = img;
+          imgPicker.value = '';
+          imgPicker.click();
+        });
+      });
+
+      imgPicker.addEventListener('change', () => {
+        const file = imgPicker.files && imgPicker.files[0];
+        if (!file || !pendingImgEl) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingImgEl.src = reader.result;
+          showToast('已替换图片：' + file.name);
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function buildSanitizedCardHtml(key) {
+        const clone = document.getElementById('card-' + key).cloneNode(true);
+        clone.removeAttribute('id');
+        clone.querySelectorAll('.pos-toggle-btn').forEach((el) => el.remove());
+        clone.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
+        clone.querySelectorAll('[data-editable]').forEach((el) => el.removeAttribute('data-editable'));
+        clone.querySelectorAll('[data-singleline]').forEach((el) => el.removeAttribute('data-singleline'));
+        clone.querySelectorAll('[data-img-slot]').forEach((el) => el.removeAttribute('data-img-slot'));
+        clone.querySelectorAll('[data-slot-hint]').forEach((el) => el.removeAttribute('data-slot-hint'));
+        clone.querySelectorAll('.img-slot-clickable').forEach((el) => el.classList.remove('img-slot-clickable'));
+        return clone.outerHTML;
+      }
+
+      copyHtmlBtn.addEventListener('click', async () => {
+        const html = buildSanitizedCardHtml(activeKey);
+        try {
+          await navigator.clipboard.writeText(html);
+          showToast('已复制干净卡片片段（' + activeKey.toUpperCase() + '）');
+        } catch {
+          showToast('浏览器拦截剪贴板，请直接点「下载独立 HTML」');
+        }
+      });
+
+      downloadHtmlBtn.addEventListener('click', () => {
+        const cardStyles = document.getElementById('card-styles').textContent;
+        const cardHtml = buildSanitizedCardHtml(activeKey);
+        const doc = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archive Card · ${activeKey}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #E5E0D6; -webkit-font-smoothing: antialiased; }
+    .stage { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 28px; }
+    body.export-mode { background: transparent; }
+    body.export-mode .stage { min-height: auto; padding: 0; display: block; }
+    @media print { @page { size: 540px 1620px; margin: 0; } html, body { background: transparent; } .stage { padding: 0; display: block; } .archive-card { border-radius: 0 !important; box-shadow: none !important; } }
+  </style>
+  <style>${cardStyles}</style>
+</head>
+<body>
+  <main class="stage">${cardHtml}</main>
+  <script>if(new URLSearchParams(location.search).get('export')==='1')document.body.classList.add('export-mode');<\/script>
+</body>
+</html>`;
+        const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `archive-card-${activeKey}.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('已下载独立文件：archive-card-' + activeKey + '.html');
+      });
+
+      selectCard('cream');
+      checkAllOverflows();
+      window.addEventListener('resize', checkAllOverflows);
+    })();
+  </script>
+</body>
+</html>
